@@ -36,6 +36,7 @@ local SPELLS = {
     {
         spellID = COMPREHEND_SCROLL_SPELL_ID,
         enabled = function() return db.comprehendScroll end,
+        noAlt   = function() return db.comprehendScrollNoAlt end,
         matches = function(data)
             return LuckyGrabbag.AltClickSpells:IsScroll(data.lines, C_Spell.GetSpellSubtext(COMPREHEND_SCROLL_SPELL_ID))
         end,
@@ -74,9 +75,13 @@ local function SetTarget(target)
     if target then SetOverrideBindingClick(overlay, true, CastKey(), overlay:GetName(), "RightButton") end
 end
 
--- A secure button only takes the click while Alt is held, so ordinary bag clicks still reach the slot.
+-- The secure button only covers the slot while Alt is held, unless the spell opts out, so ordinary bag clicks still reach it.
+local function WantsOverlay()
+    return hovered and (hovered.noAlt or IsAltKeyDown())
+end
+
 local function ShowOverlay()
-    if InCombatLockdown() or not hovered or not IsAltKeyDown() then return end
+    if InCombatLockdown() or not WantsOverlay() then return end
     if not hovered.owner:IsMouseOver() then return end
     overlay:ClearAllPoints()
     overlay:SetAllPoints(hovered.owner)
@@ -106,10 +111,12 @@ local function OnItemTooltip(tooltip, data)
             local spellName = C_Spell.GetSpellName(spell.spellID)
             local key = CastKey()
             if key:find("^PAD") and not IsUsingGamepad() then key = nil end
-            local hint = key and strings.tooltipHintBound:format(GetBindingText(key), spellName)
-                or strings.tooltipHint:format(spellName)
+            local noAlt = spell.noAlt and spell.noAlt() or false
+            local click = noAlt and strings.plainClick or strings.altClick
+            local hint = key and strings.tooltipHintBound:format(click, GetBindingText(key), spellName)
+                or strings.tooltipHint:format(click, spellName)
             tooltip:AddLine(hint, 0.1, 1, 0.1)
-            SetTarget({ owner = owner, bag = bag, slot = slot, spellID = spell.spellID, color = spell.color })
+            SetTarget({ owner = owner, bag = bag, slot = slot, spellID = spell.spellID, color = spell.color, noAlt = noAlt })
             ShowOverlay()
             return
         end
@@ -169,7 +176,7 @@ function LuckyGrabbag.AltClickSpells:Init(database)
     events:RegisterEvent("MODIFIER_STATE_CHANGED")
     events:RegisterEvent("PLAYER_REGEN_DISABLED")
     events:SetScript("OnEvent", function(_, event)
-        if event == "MODIFIER_STATE_CHANGED" and IsAltKeyDown() then
+        if event == "MODIFIER_STATE_CHANGED" and WantsOverlay() then
             ShowOverlay()
             return
         end

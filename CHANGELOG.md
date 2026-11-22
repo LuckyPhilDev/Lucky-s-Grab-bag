@@ -1,3 +1,8 @@
+## [Unreleased]
+
+### Improved
+- **Comprehend Scrolls without Alt** An optional setting lets you right-click an untranslated scroll in your bags to comprehend it, no Alt needed. Off by default, since the scroll can't be picked up while you hover it.
+
 ## [1.42.0] - 2026-11-19
 
 ### Added
