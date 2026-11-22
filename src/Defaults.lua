@@ -110,6 +110,7 @@ LuckyGrabbag.DB_DEFAULTS = {
     massDelete               = true,
     massDisenchantAutoOpen   = false,
     comprehendScroll         = true,
+    comprehendScrollNoAlt    = false,
     altClickDisenchant       = true,
     questShopping            = true,
     questShoppingAutoBuy     = false,

@@ -744,6 +744,15 @@ function LuckyGrabbag.Settings:Init(db, charDB)
         })
 
         g:Toggle({
+            label    = SS.comprehendScrollNoAlt.label,
+            desc     = SS.comprehendScrollNoAlt.desc,
+            checked  = db.comprehendScrollNoAlt,
+            parent   = SS.comprehendScroll.label,
+            since    = "1.42.1",
+            onToggle = function(checked) db.comprehendScrollNoAlt = checked end,
+        })
+
+        g:Toggle({
             label    = SS.mailSendAll.label,
             desc     = SS.mailSendAll.desc,
             checked  = db.mailSendAll,

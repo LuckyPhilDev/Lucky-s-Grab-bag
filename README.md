@@ -117,7 +117,7 @@ Lists uncommon and rare weapons or armor in your bags, so you can disenchant thr
 Casts a spell on a bag item without dragging it onto your action bar.
 
 - Hold Alt and right-click an uncommon, rare or epic weapon or armor piece to disenchant it.
-- As a Mage, hold Alt and right-click an untranslated scroll to cast Comprehend Scroll on it.
+- As a Mage, hold Alt and right-click an untranslated scroll to cast Comprehend Scroll on it. An optional setting drops the Alt, at the cost of not being able to pick up the scroll while you hover it.
 - The item's tooltip names the spell. On a controller, highlight the item and press RT to cast. You can rebind the button under **Key Bindings > Lucky's Grab-bag**.
 - Does nothing in combat. Each spell has its own toggle in settings.
 
@@ -574,6 +574,7 @@ The panel opens on a **What's New** list of the settings added in recent release
   - *Buttons shown*: Most buttons the bar shows at once, 1 to 24. Default 12.
   - *Your items…*: Opens a list where you add your own items by ID or by dragging them in, with how many you need before each button shows.
 - *Alt Right-Click to Comprehend Scrolls*: Mages only. Hold Alt and right-click an untranslated scroll in your bags to cast Comprehend Scroll on it.
+  - *Without Alt*: Plain right-click works on untranslated scrolls too. While you hover a scroll it can't be picked up or dragged. Off by default.
 
 **Rotation Glow**
 - *Rotation Glow* — Animates the suggested next-cast spell on the Essential Cooldown Viewer, using Blizzard's assisted combat data.

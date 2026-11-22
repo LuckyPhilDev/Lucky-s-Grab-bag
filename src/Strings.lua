@@ -333,8 +333,10 @@ LuckyGrabbag.Strings = LuckyStrings.New("LuckyGrabbag.Strings", {
     },
 
     altClickSpells = {
-        tooltipHint      = "Alt Right-Click to cast %s",
-        tooltipHintBound = "Alt Right-Click or %s to cast %s",
+        altClick         = "Alt Right-Click",
+        plainClick       = "Right-Click",
+        tooltipHint      = "%s to cast %s",
+        tooltipHintBound = "%s or %s to cast %s",
         bindingHeader    = "Lucky's Grab-bag",
         bindingName      = "Disenchant or Comprehend Hovered Bag Item",
     },
@@ -767,6 +769,10 @@ LuckyGrabbag.Strings = LuckyStrings.New("LuckyGrabbag.Strings", {
         comprehendScroll = {
             label = "Alt Right-Click to Comprehend Scrolls",
             desc  = "Mages only. Hold Alt and right-click an untranslated scroll in your bags to cast Comprehend Scroll on it. Does nothing in combat.",
+        },
+        comprehendScrollNoAlt = {
+            label = "Without Alt",
+            desc  = "Right-click an untranslated scroll to comprehend it without holding Alt. While you hover the scroll it can't be picked up or dragged.",
         },
         mailSendAll = {
             label = "Send a whole category by mail",
