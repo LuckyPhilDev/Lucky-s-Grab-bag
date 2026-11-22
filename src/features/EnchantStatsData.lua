@@ -153,6 +153,15 @@ for _, quality in ipairs({ "", "Flawless " }) do
     end
 end
 
+-- WoW Forever mage familiar scrolls: the familiar raises Intellect while it is out.
+-- Short labels drop "Int" so they fit a bag slot; mage blue stands out on the busy scroll icons.
+local MAGE_BLUE = { 0.25, 0.78, 0.92 }
+D.byItemID = {
+    [275069] = { short = "+2",  long = "+2 Int",  color = MAGE_BLUE }, -- Scroll of Rat Familiar
+    [277483] = { short = "+6",  long = "+6 Int",  color = MAGE_BLUE }, -- Scroll of Frog Familiar
+    [277493] = { short = "+12", long = "+12 Int", color = MAGE_BLUE }, -- Scroll of Cat Familiar
+}
+
 -- Enchants we recognise but intentionally leave unbadged (e.g. a future no-stat
 -- proc). Keyed by name; keeps the dev-mode "unmapped enchant" logger quiet.
 D.ignoreNames = {}
@@ -213,6 +222,8 @@ end
 ---@return string|nil long   longer label for the Auction House ("Haste", "Crit & Haste")
 ---@return table|nil color   {r, g, b}; the separator/fallback colour for pairs
 function D:Resolve(itemID, name)
+    local byID = itemID and self.byItemID[itemID]
+    if byID then return byID.short, byID.long, byID.color end
     name = name or (itemID and C_Item.GetItemNameByID(itemID))
     local entry = self.byName[self:KeyFor(name)]
     if not entry then return nil end

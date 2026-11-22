@@ -81,12 +81,12 @@ eventFrame:SetScript("OnEvent", function(_, event, addonLoaded)
             LuckyGrabbag.BonusRoll:Init(charDB)
         end
         LuckyGrabbag.InstanceDiag:Init(db)
+        LuckyGrabbag.EnchantStats:Init(db)
         LuckyGrabbag.ItemIDTip:Init(db)
         if mainline then
             LuckyGrabbag.ProfessionSpendToPerk:Init(db)
             LuckyGrabbag.ConcentrationView:Init(db)
             LuckyGrabbag.RecipeSearchFilter:Init(db)
-            LuckyGrabbag.EnchantStats:Init(db)
             LuckyGrabbag.OmniumFolio:Init(db, charDB)
             LuckyGrabbag.CodexLoadouts:Init(db)
             LuckyGrabbag.LabyrinthDoors:Init(db)

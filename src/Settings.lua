@@ -761,7 +761,7 @@ function LuckyGrabbag.Settings:Init(db, charDB)
             onToggle = function(checked) db.mailSendAll = checked end,
         })
 
-        retail:Section(SS.sections.itemIcons)
+        g:Section(SS.sections.itemIcons)
 
         if not forever then
             LuckyGrabbag.EnchantStats:BuildPreview(g:Frame(LuckyGrabbag.EnchantStats:PreviewHeight()), SS.itemIconPreview)
@@ -778,7 +778,7 @@ function LuckyGrabbag.Settings:Init(db, charDB)
             end,
         })
 
-        retail:Toggle({
+        g:Toggle({
             label    = SS.enchantBadges.label,
             desc     = SS.enchantBadges.desc,
             checked  = db.showEnchantBadges,

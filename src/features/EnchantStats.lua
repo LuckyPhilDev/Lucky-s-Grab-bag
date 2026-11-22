@@ -43,29 +43,38 @@ end
 -- Bag badges
 -- ---------------------------------------------------------------------------
 
+-- Kept off the button itself: EllesmereUI's buttons are secure and it asks overlays to store nothing on them.
+local badges, slotIcons = {}, {}
+
+-- EllesmereUI covers its item icon with _textOverlay, so badges parented lower would sit beneath it.
+local function BadgeParent(button)
+    return button._textOverlay or button
+end
+
 local function GetBagBadge(button)
-    if button.luckyEnchantBadge then return button.luckyEnchantBadge end
-    local fs = button:CreateFontString(nil, "OVERLAY", "GameFontNormalOutline")
+    if badges[button] then return badges[button] end
+    local fs = BadgeParent(button):CreateFontString(nil, "OVERLAY", "GameFontNormalOutline")
     fs:SetPoint("BOTTOMLEFT", button, "BOTTOMLEFT", 1, 1)
     fs:SetDrawLayer("OVERLAY", 7)
-    button.luckyEnchantBadge = fs
+    fs:SetShadowOffset(1, -1)
+    badges[button] = fs
     return fs
 end
 
 local SLOT_ICON_SIZE = 18
 
 local function GetSlotIcon(button)
-    if button.luckyEnchantSlot then return button.luckyEnchantSlot end
-    local icon = button:CreateTexture(nil, "OVERLAY", nil, 7)
+    if slotIcons[button] then return slotIcons[button] end
+    local icon = BadgeParent(button):CreateTexture(nil, "OVERLAY", nil, 7)
     icon:SetSize(SLOT_ICON_SIZE, SLOT_ICON_SIZE)
     icon:SetPoint("TOPRIGHT", button, "TOPRIGHT", -1, -1)
-    button.luckyEnchantSlot = icon
+    slotIcons[button] = icon
     return icon
 end
 
 local function HideBadges(button)
-    if button.luckyEnchantBadge then button.luckyEnchantBadge:Hide() end
-    if button.luckyEnchantSlot then button.luckyEnchantSlot:Hide() end
+    if badges[button] then badges[button]:Hide() end
+    if slotIcons[button] then slotIcons[button]:Hide() end
 end
 
 local function ShowBadges(button, itemID, name)
@@ -408,6 +417,7 @@ local function RegisterBaganator()
         end,
         function(itemButton)
             local text = itemButton:CreateFontString(nil, "OVERLAY", "GameFontNormalOutline")
+            text:SetShadowOffset(1, -1)
             text.sizeFont = true
             return text
         end,
@@ -431,6 +441,24 @@ local function RegisterBaganator()
         end,
         { corner = "top_right", priority = 1 }
     )
+end
+
+local function RegisterEllesmere()
+    local bags = _G.EUI_Bags
+    if not (bags and bags.RegisterItemOverlayIcon) then return end
+    bags.RegisterItemOverlayIcon("LuckyGrabbagEnchantStats", function(button, data)
+        local info = data.info
+        if not (info and info.itemID) then
+            HideBadges(button)
+            return
+        end
+        ShowBadges(button, info.itemID, data.itemLink and data.itemLink:match("%[(.-)%]"))
+    end)
+end
+
+local function RefreshEllesmere()
+    local bags = _G.EUI_Bags
+    if bags and bags.itemOverlayIcons and bags:IsVisible() then bags:RefreshInventory() end
 end
 
 local function RefreshBaganator()
@@ -486,6 +514,7 @@ function EnchantStats:ApplySetting()
     UpdatePreview()
     RefreshAH()
     RefreshBaganator()
+    RefreshEllesmere()
 end
 
 function EnchantStats:Init(database)
@@ -500,13 +529,16 @@ function EnchantStats:Init(database)
     bagEvents:SetScript("OnEvent", function(_, event, name)
         if event == "ADDON_LOADED" then
             if name == "Baganator" then RegisterBaganator() end
-            if name == "Auctionator" then HookAuctionator() end
+            if name == "EllesmereUIBags" then RegisterEllesmere() end
+            if name == "Auctionator" and LuckyUtils.IsMainline() then HookAuctionator() end
         else
             UpdateAllBags()
         end
     end)
 
     RegisterBaganator()  -- in case Baganator is already loaded
+    RegisterEllesmere()
+    if not LuckyUtils.IsMainline() then return end
     HookAuctionator()    -- in case Auctionator is already loaded
 
     -- The Auction House UI is load-on-demand, so hook it the first time it opens.
