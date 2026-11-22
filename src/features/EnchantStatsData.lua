@@ -157,9 +157,9 @@ end
 -- Short labels drop "Int" so they fit a bag slot; mage blue stands out on the busy scroll icons.
 local MAGE_BLUE = { 0.25, 0.78, 0.92 }
 D.byItemID = {
-    [275069] = { short = "+2",  long = "+2 Int",  color = MAGE_BLUE }, -- Scroll of Rat Familiar
-    [277483] = { short = "+6",  long = "+6 Int",  color = MAGE_BLUE }, -- Scroll of Frog Familiar
-    [277493] = { short = "+12", long = "+12 Int", color = MAGE_BLUE }, -- Scroll of Cat Familiar
+    [275069] = { short = "+2",  long = "+2 Int",  color = MAGE_BLUE, intellect = 2 }, -- Scroll of Rat Familiar
+    [277483] = { short = "+6",  long = "+6 Int",  color = MAGE_BLUE, intellect = 6 }, -- Scroll of Frog Familiar
+    [277493] = { short = "+12", long = "+12 Int", color = MAGE_BLUE, intellect = 12 }, -- Scroll of Cat Familiar
 }
 
 -- Enchants we recognise but intentionally leave unbadged (e.g. a future no-stat

@@ -443,6 +443,91 @@ local function RegisterBaganator()
     )
 end
 
+-- ---------------------------------------------------------------------------
+-- Familiar scroll tooltip
+-- ---------------------------------------------------------------------------
+
+local function LastUseLine(tooltip)
+    local name = tooltip:GetName()
+    for i = tooltip:NumLines(), 1, -1 do
+        local line = _G[name .. "TextLeft" .. i]
+        local text = line and line:GetText()
+        if text and text:find(ITEM_SPELL_TRIGGER_ONUSE, 1, true) then return line, text end
+    end
+end
+
+-- Appended to the Use: line itself so it sits directly beneath it, ahead of anything else on the tooltip.
+local function OnItemTooltip(tooltip, data)
+    if not (db.showEnchantBadges and data and tooltip.GetName and tooltip:GetName()) then return end
+    local entry = Data.byItemID[data.id]
+    if not (entry and entry.intellect) then return end
+    local c = entry.color
+    local text = ("|cff%02x%02x%02x%s|r"):format(c[1] * 255, c[2] * 255, c[3] * 255,
+        LuckyGrabbag.Strings.enchantStats.familiarTooltip:format(entry.intellect))
+    local line, useText = LastUseLine(tooltip)
+    if line then
+        line:SetText(useText .. "\n" .. text)
+    else
+        tooltip:AddLine(text)
+    end
+    tooltip:Show()
+end
+
+-- ---------------------------------------------------------------------------
+-- Action bars
+--
+-- Bar addons build their buttons differently (Blizzard's template keeps the slot in .action,
+-- LibActionButton in _state_action), so find them by those fields rather than by addon.
+-- ---------------------------------------------------------------------------
+
+local actionButtons = {}
+
+local function ActionSlot(button)
+    if button._state_type then
+        return button._state_type == "action" and tonumber(button._state_action) or nil
+    end
+    return tonumber(button.action)
+end
+
+-- ponytail: walks every frame, so only on entering the world; bars built later are picked up on the next load screen.
+local function CollectActionButtons()
+    wipe(actionButtons)
+    local frame = EnumerateFrames()
+    while frame do
+        if frame.icon and frame.GetObjectType and frame:GetObjectType() == "CheckButton" and ActionSlot(frame) then
+            actionButtons[#actionButtons + 1] = frame
+        end
+        frame = EnumerateFrames(frame)
+    end
+end
+
+local function UpdateActionButtons()
+    for _, button in ipairs(actionButtons) do
+        local slot = ActionSlot(button)
+        local kind, id = GetActionInfo(slot or 0)
+        local entry = db.showEnchantBadges and kind == "item" and Data.byItemID[id]
+        if entry then
+            local fs = GetBagBadge(button)
+            fs:SetText(entry.short)
+            fs:SetTextColor(entry.color[1], entry.color[2], entry.color[3])
+            fs:Show()
+        else
+            HideBadges(button)
+        end
+    end
+end
+
+local actionUpdateQueued = false
+
+local function QueueActionUpdate()
+    if actionUpdateQueued then return end
+    actionUpdateQueued = true
+    C_Timer.After(0, function()
+        actionUpdateQueued = false
+        UpdateActionButtons()
+    end)
+end
+
 local function RegisterEllesmere()
     local bags = _G.EUI_Bags
     if not (bags and bags.RegisterItemOverlayIcon) then return end
@@ -515,6 +600,7 @@ function EnchantStats:ApplySetting()
     RefreshAH()
     RefreshBaganator()
     RefreshEllesmere()
+    QueueActionUpdate()
 end
 
 function EnchantStats:Init(database)
@@ -538,6 +624,18 @@ function EnchantStats:Init(database)
 
     RegisterBaganator()  -- in case Baganator is already loaded
     RegisterEllesmere()
+
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, OnItemTooltip)
+
+    local barEvents = CreateFrame("Frame")
+    barEvents:RegisterEvent("PLAYER_ENTERING_WORLD")
+    barEvents:RegisterEvent("ACTIONBAR_SLOT_CHANGED")
+    barEvents:RegisterEvent("ACTIONBAR_PAGE_CHANGED")
+    barEvents:RegisterEvent("UPDATE_BONUS_ACTIONBAR")
+    barEvents:SetScript("OnEvent", function(_, event)
+        if event == "PLAYER_ENTERING_WORLD" then CollectActionButtons() end
+        QueueActionUpdate()
+    end)
     if not LuckyUtils.IsMainline() then return end
     HookAuctionator()    -- in case Auctionator is already loaded
 

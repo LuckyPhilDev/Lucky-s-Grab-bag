@@ -1,7 +1,7 @@
 ## [Unreleased]
 
 ### Added
-- **Familiar Scroll Intellect** On WoW Forever, mage familiar scrolls in your bags show the Intellect their familiar gives, like '+2' on the Rat Familiar, so you can tell them apart at a glance. Works with the default bags, Baganator and EllesmereUI bags.
+- **Familiar Scroll Intellect** On WoW Forever, mage familiar scrolls in your bags show the Intellect their familiar gives, like '+2' on the Rat Familiar, so you can tell them apart at a glance. The badge also shows on your action bars, and the tooltip spells out the bonus and how long it lasts. Works with the default bags, Baganator and EllesmereUI bags.
 
 ### Improved
 - **Comprehend Scrolls without Alt** An optional setting lets you right-click an untranslated scroll in your bags to comprehend it, no Alt needed. Off by default, since the scroll can't be picked up while you hover it.

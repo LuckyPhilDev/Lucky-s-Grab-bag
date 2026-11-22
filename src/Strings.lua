@@ -332,6 +332,9 @@ LuckyGrabbag.Strings = LuckyStrings.New("LuckyGrabbag.Strings", {
         hitLimit        = "Stopped at the %d mail limit. Alt-right-click the category to carry on.",
     },
 
+    enchantStats = {
+        familiarTooltip = "+%d Intellect, 1 hour",
+    },
     altClickSpells = {
         altClick         = "Alt Right-Click",
         plainClick       = "Right-Click",
@@ -981,7 +984,7 @@ LuckyGrabbag.Strings = LuckyStrings.New("LuckyGrabbag.Strings", {
         },
         enchantBadges = {
             label = "Stat Text",
-            desc  = "Marks enchants, missives and gems with their stat so you can tell them apart at a glance: H haste, C crit, M mastery, V versatility, Sp speed, Le leech, Av avoidance. Two-stat items show both, like Crit and Haste as 'C&H'. On a gem the bigger stat is upper case and the smaller is lower case, like 'H&c'. A '+' means the pricier, higher-stat version of an enchant. On WoW Forever, mage familiar scrolls show the Intellect they give, like '+2' in blue. Bag badges work with the default Blizzard bags and Baganator. Other bag addons may not show them.",
+            desc  = "Marks enchants, missives and gems with their stat so you can tell them apart at a glance: H haste, C crit, M mastery, V versatility, Sp speed, Le leech, Av avoidance. Two-stat items show both, like Crit and Haste as 'C&H'. On a gem the bigger stat is upper case and the smaller is lower case, like 'H&c'. A '+' means the pricier, higher-stat version of an enchant. On WoW Forever, mage familiar scrolls show the Intellect they give, like '+2' in blue, in your bags, on your action bars and in their tooltip. Bag badges work with the default Blizzard bags and Baganator. Other bag addons may not show them.",
         },
         itemIconPreview = "Preview only",
         enchantSlotIcons = {
