@@ -819,6 +819,19 @@ function LuckyGrabbag.Settings:Init(db, charDB)
     do
         local g = panel:Group(SS.groups.combat)
 
+        if LuckyUtils.IsForever() then
+            g:Toggle({
+                label    = SS.spellRanks.label,
+                desc     = SS.spellRanks.desc,
+                checked  = db.showSpellRanks,
+                since    = "1.42.1",
+                onToggle = function(checked)
+                    db.showSpellRanks = checked
+                    LuckyGrabbag.SpellRanks:ApplySetting()
+                end,
+            })
+        end
+
         g:Toggle({
             label     = SS.combatPrep.label,
             desc      = SS.combatPrep.desc,

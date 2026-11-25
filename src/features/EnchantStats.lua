@@ -473,59 +473,16 @@ local function OnItemTooltip(tooltip, data)
     tooltip:Show()
 end
 
--- ---------------------------------------------------------------------------
--- Action bars
---
--- Bar addons build their buttons differently (Blizzard's template keeps the slot in .action,
--- LibActionButton in _state_action), so find them by those fields rather than by addon.
--- ---------------------------------------------------------------------------
-
-local actionButtons = {}
-
-local function ActionSlot(button)
-    if button._state_type then
-        return button._state_type == "action" and tonumber(button._state_action) or nil
+local function UpdateActionButton(button, kind, id)
+    local entry = db.showEnchantBadges and kind == "item" and Data.byItemID[id]
+    if entry then
+        local fs = GetBagBadge(button)
+        fs:SetText(entry.short)
+        fs:SetTextColor(entry.color[1], entry.color[2], entry.color[3])
+        fs:Show()
+    else
+        HideBadges(button)
     end
-    return tonumber(button.action)
-end
-
--- ponytail: walks every frame, so only on entering the world; bars built later are picked up on the next load screen.
-local function CollectActionButtons()
-    wipe(actionButtons)
-    local frame = EnumerateFrames()
-    while frame do
-        if frame.icon and frame.GetObjectType and frame:GetObjectType() == "CheckButton" and ActionSlot(frame) then
-            actionButtons[#actionButtons + 1] = frame
-        end
-        frame = EnumerateFrames(frame)
-    end
-end
-
-local function UpdateActionButtons()
-    for _, button in ipairs(actionButtons) do
-        local slot = ActionSlot(button)
-        local kind, id = GetActionInfo(slot or 0)
-        local entry = db.showEnchantBadges and kind == "item" and Data.byItemID[id]
-        if entry then
-            local fs = GetBagBadge(button)
-            fs:SetText(entry.short)
-            fs:SetTextColor(entry.color[1], entry.color[2], entry.color[3])
-            fs:Show()
-        else
-            HideBadges(button)
-        end
-    end
-end
-
-local actionUpdateQueued = false
-
-local function QueueActionUpdate()
-    if actionUpdateQueued then return end
-    actionUpdateQueued = true
-    C_Timer.After(0, function()
-        actionUpdateQueued = false
-        UpdateActionButtons()
-    end)
 end
 
 local function RegisterEllesmere()
@@ -600,7 +557,7 @@ function EnchantStats:ApplySetting()
     RefreshAH()
     RefreshBaganator()
     RefreshEllesmere()
-    QueueActionUpdate()
+    LuckyGrabbag.ActionButtons.Refresh()
 end
 
 function EnchantStats:Init(database)
@@ -627,15 +584,7 @@ function EnchantStats:Init(database)
 
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, OnItemTooltip)
 
-    local barEvents = CreateFrame("Frame")
-    barEvents:RegisterEvent("PLAYER_ENTERING_WORLD")
-    barEvents:RegisterEvent("ACTIONBAR_SLOT_CHANGED")
-    barEvents:RegisterEvent("ACTIONBAR_PAGE_CHANGED")
-    barEvents:RegisterEvent("UPDATE_BONUS_ACTIONBAR")
-    barEvents:SetScript("OnEvent", function(_, event)
-        if event == "PLAYER_ENTERING_WORLD" then CollectActionButtons() end
-        QueueActionUpdate()
-    end)
+    LuckyGrabbag.ActionButtons.Watch(UpdateActionButton)
     if not LuckyUtils.IsMainline() then return end
     HookAuctionator()    -- in case Auctionator is already loaded
 
