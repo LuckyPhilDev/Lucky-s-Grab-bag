@@ -335,6 +335,9 @@ LuckyGrabbag.Strings = LuckyStrings.New("LuckyGrabbag.Strings", {
     enchantStats = {
         familiarTooltip = "+%d Intellect, 1 hour",
     },
+    spellRanks = {
+        badge = "R%d",
+    },
     altClickSpells = {
         altClick         = "Alt Right-Click",
         plainClick       = "Right-Click",
@@ -425,6 +428,10 @@ LuckyGrabbag.Strings = LuckyStrings.New("LuckyGrabbag.Strings", {
         controllerBags = {
             label = "Controller Bag Navigation",
             desc = "On WoW Forever, move between adjacent slots and bag buttons in the combined bags while using a controller.",
+        },
+        spellRanks = {
+            label = "Lower Spell Rank Badges",
+            desc = "On WoW Forever, action bar buttons holding a lower rank of a spell than the highest you know show that rank, like 'R1' on Frostbolt Rank 1.",
         },
         groups = {
             general      = "General",

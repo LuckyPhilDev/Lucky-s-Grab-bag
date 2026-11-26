@@ -134,6 +134,7 @@ LuckyGrabbag.DB_DEFAULTS = {
     remindMail               = true,
     foreverGraphics          = {},
     controllerBags           = true,
+    showSpellRanks           = true,
     friendsOverlay           = false,
     friendsOverlayUnlocked   = false,
     friendsOverlayHideInCombat = true,
