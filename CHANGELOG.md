@@ -1,5 +1,8 @@
 ## [Unreleased]
 
+### Added
+- **Comprehension Card** On WoW Forever, mages get a Comprehension card beside First Aid on the Professions overview, showing the skill and its cap like any other profession, with a Comprehend Scroll button. The game doesn't show the skill anywhere else.
+
 ### Improved
 - **Comprehend Scrolls without Alt** An optional setting lets you right-click an untranslated scroll in your bags to comprehend it, no Alt needed. Off by default, since the scroll can't be picked up while you hover it.
 

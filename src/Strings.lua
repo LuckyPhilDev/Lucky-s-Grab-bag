@@ -423,6 +423,10 @@ LuckyGrabbag.Strings = LuckyStrings.New("LuckyGrabbag.Strings", {
             label = "Controller Bag Navigation",
             desc = "On WoW Forever, move between adjacent slots and bag buttons in the combined bags while using a controller.",
         },
+        comprehensionRank = {
+            label = "Comprehension Card",
+            desc  = "Mages only, on WoW Forever. Adds a Comprehension card beside First Aid on the Professions overview, with your skill, its cap and a Comprehend Scroll button, since the game shows the skill nowhere else.",
+        },
         groups = {
             general      = "General",
             vendors      = "Vendors",

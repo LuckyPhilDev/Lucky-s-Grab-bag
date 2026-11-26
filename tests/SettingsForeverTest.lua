@@ -47,7 +47,7 @@ end }
 
 local function build(mainline)
     groups = {}
-    LuckyUtils = { IsMainline = function() return mainline end }
+    LuckyUtils = { IsMainline = function() return mainline end, IsForever = function() return not mainline end }
     LuckyGrabbag = nil
     dofile("src/Defaults.lua")
     dofile("src/Strings.lua")
@@ -55,6 +55,7 @@ local function build(mainline)
     LuckyGrabbag.AutoDepositUtils = { StockistOwnsBank = function() return false end }
     LuckyGrabbag.BonusRoll = { HandedOff = function() return false end }
     LuckyGrabbag.EnchantStats = anything()
+    LuckyGrabbag.FriendsOverlay = anything()
     dofile("src/features/ForeverGraphics.lua")
     dofile("src/Settings.lua")
     local db = setmetatable({ ahQualityIcons = "off", remindEnchantsIgnore = {} }, { __index = LuckyGrabbag.DB_DEFAULTS })

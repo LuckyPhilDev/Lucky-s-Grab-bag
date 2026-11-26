@@ -79,4 +79,5 @@ features/Reminders.lua
 features/FriendsOverlay.lua
 features/ForeverGraphics.lua
 features/ControllerBags.lua
+features/ComprehensionRank.lua
 Core.lua
