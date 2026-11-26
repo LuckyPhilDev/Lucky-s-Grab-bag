@@ -96,6 +96,7 @@ Marks enchants, missives, and gems in your bags with a small stat code so you ca
 - Works on the default Blizzard bags, Baganator and Auctionator's Selling tab. Other bag addons may not show them.
 - Enchants also show an icon in the top right corner for the slot they go on.
 - Optionally tags item names in the Auction House browse list as well.
+- On WoW Forever, mage familiar scrolls show the Intellect their familiar gives, like '+2', in your bags and on your action bars, and the tooltip spells out the bonus and how long it lasts.
 - The stat text and the slot icon each have a toggle under Inventory, Item Icon Enhancements, with a live preview.
 
 ### Mass Delete
@@ -469,6 +470,8 @@ Grab-bag loads on WoW Forever. Features built on systems Forever lacks, such as 
 
 Mages get a Comprehension card beside First Aid on the Professions overview, showing a skill the game shows nowhere else, with a Comprehend Scroll button.
 
+An action bar button holding a lower rank of a spell than the highest you know shows that rank in its corner, like 'R1' on Frostbolt Rank 1, so a deliberately downranked spell stands out.
+
 A **Graphics** settings page, on Forever only, sets engine options the game's Graphics menu leaves out: far view distance, fog, grass density, shadow cascades, water detail, HDR brightness and more. Your choices go back on at every login, and **Restore Previous Values** puts the old ones back.
 
 ### Minimap Button
@@ -583,6 +586,7 @@ The panel opens on a **What's New** list of the settings added in recent release
 - *Rotation Glow* — Animates the suggested next-cast spell on the Essential Cooldown Viewer, using Blizzard's assisted combat data.
 
 **Combat Prep**
+- *Lower Spell Rank Badges*: WoW Forever only. Marks action bar buttons holding a lower rank of a spell than the highest you know, like 'R1' on Frostbolt Rank 1.
 - *Combat Prep Window*: Shows a bar of pull timer, ready check, break timer, assign tanks and ping target buttons while you are in a group in a dungeon, or leading or assisting a raid.
   - *Ready Check Button* — Show or hide the ready check button.
   - *Ping Target Button*: Show or hide the ping target button.

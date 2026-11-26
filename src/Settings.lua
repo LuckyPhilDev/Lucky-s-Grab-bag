@@ -395,7 +395,7 @@ function LuckyGrabbag.Settings:Init(db, charDB)
                 label    = SS.comprehensionRank.label,
                 desc     = SS.comprehensionRank.desc,
                 checked  = db.showComprehensionRank,
-                since    = "1.42.1",
+                since    = "1.43.0",
                 onToggle = function(checked)
                     db.showComprehensionRank = checked
                     LuckyGrabbag.ComprehensionRank:ApplySetting()
@@ -761,7 +761,7 @@ function LuckyGrabbag.Settings:Init(db, charDB)
             desc     = SS.comprehendScrollNoAlt.desc,
             checked  = db.comprehendScrollNoAlt,
             parent   = SS.comprehendScroll.label,
-            since    = "1.42.1",
+            since    = "1.43.0",
             onToggle = function(checked) db.comprehendScrollNoAlt = checked end,
         })
 
@@ -837,7 +837,7 @@ function LuckyGrabbag.Settings:Init(db, charDB)
                 label    = SS.spellRanks.label,
                 desc     = SS.spellRanks.desc,
                 checked  = db.showSpellRanks,
-                since    = "1.42.1",
+                since    = "1.43.0",
                 onToggle = function(checked)
                     db.showSpellRanks = checked
                     LuckyGrabbag.SpellRanks:ApplySetting()
