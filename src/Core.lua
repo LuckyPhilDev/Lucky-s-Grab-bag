@@ -109,6 +109,7 @@ eventFrame:SetScript("OnEvent", function(_, event, addonLoaded)
         if LuckyUtils.IsForever() then
             LuckyGrabbag.ForeverGraphics:Init(db)
             LuckyGrabbag.SpellRanks:Init(db)
+            LuckyGrabbag.ComprehensionRank:Init(db)
         end
 
         -- Minimap button

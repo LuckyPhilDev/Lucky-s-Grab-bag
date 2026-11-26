@@ -390,6 +390,19 @@ function LuckyGrabbag.Settings:Init(db, charDB)
         local g = panel:Group(SS.groups.crafting)
         local retail = mainlineOnly(g, SS.groups.crafting)
 
+        if LuckyUtils.IsForever() then
+            g:Toggle({
+                label    = SS.comprehensionRank.label,
+                desc     = SS.comprehensionRank.desc,
+                checked  = db.showComprehensionRank,
+                since    = "1.42.1",
+                onToggle = function(checked)
+                    db.showComprehensionRank = checked
+                    LuckyGrabbag.ComprehensionRank:ApplySetting()
+                end,
+            })
+        end
+
         retail:Section(SS.sections.quests)
 
         retail:Toggle({

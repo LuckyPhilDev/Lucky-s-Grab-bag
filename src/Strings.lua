@@ -433,6 +433,10 @@ LuckyGrabbag.Strings = LuckyStrings.New("LuckyGrabbag.Strings", {
             label = "Lower Spell Rank Badges",
             desc = "On WoW Forever, action bar buttons holding a lower rank of a spell than the highest you know show that rank, like 'R1' on Frostbolt Rank 1.",
         },
+        comprehensionRank = {
+            label = "Comprehension Card",
+            desc  = "Mages only, on WoW Forever. Adds a Comprehension card beside First Aid on the Professions overview, with your skill, its cap and a Comprehend Scroll button, since the game shows the skill nowhere else.",
+        },
         groups = {
             general      = "General",
             vendors      = "Vendors",

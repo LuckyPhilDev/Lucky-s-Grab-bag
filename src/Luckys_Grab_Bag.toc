@@ -81,4 +81,5 @@ features/FriendsOverlay.lua
 features/ForeverGraphics.lua
 features/ControllerBags.lua
 features/SpellRanks.lua
+features/ComprehensionRank.lua
 Core.lua

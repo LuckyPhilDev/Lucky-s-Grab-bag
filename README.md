@@ -467,6 +467,8 @@ Lists your online friends on screen as plain text, with no window or background,
 ### WoW Forever
 Grab-bag loads on WoW Forever. Features built on systems Forever lacks, such as delves, housing and the Trading Post, are switched off and listed last in settings under **Not on WoW Forever**.
 
+Mages get a Comprehension card beside First Aid on the Professions overview, showing a skill the game shows nowhere else, with a Comprehend Scroll button.
+
 A **Graphics** settings page, on Forever only, sets engine options the game's Graphics menu leaves out: far view distance, fog, grass density, shadow cascades, water detail, HDR brightness and more. Your choices go back on at every login, and **Restore Previous Values** puts the old ones back.
 
 ### Minimap Button
@@ -531,6 +533,7 @@ The panel opens on a **What's New** list of the settings added in recent release
 - *Withdraw Treatise from Warbank* — When you open the Warband Bank, automatically withdraws any Thalassian Treatises for your current professions that you haven't used this week.
 - *Show cooking utility buttons* — Displays Campfire, Chef's Hat and Pierre buttons alongside the Cooking profession window. Pierre shows only if you have him.
 - *Spend to Next Perk* — When Shift-clicking a profession specialisation node, spends knowledge points up to the next 5-rank perk threshold.
+- *Comprehension Card*: Mages on WoW Forever only. Adds a Comprehension card beside First Aid on the Professions overview, with your skill, its cap and a Comprehend Scroll button.
 - *Concentration on Profession Book* — Shows a Concentration bar above each profession's skill bar in the Profession Book, with a hover tooltip for the refill time.
 - *Search Selected Expansion Only* — When searching recipes, only shows results from the expansion selected in the Filter dropdown. An All Expansions option in that dropdown searches everything at once.
 - *Alt Right-Click to Disenchant*: Hold Alt and right-click an uncommon, rare or epic weapon or armor piece in your bags to disenchant it.

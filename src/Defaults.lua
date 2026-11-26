@@ -135,6 +135,7 @@ LuckyGrabbag.DB_DEFAULTS = {
     foreverGraphics          = {},
     controllerBags           = true,
     showSpellRanks           = true,
+    showComprehensionRank    = true,
     friendsOverlay           = false,
     friendsOverlayUnlocked   = false,
     friendsOverlayHideInCombat = true,
