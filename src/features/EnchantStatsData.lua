@@ -162,6 +162,28 @@ D.byItemID = {
     [277493] = { short = "+12", long = "+12 Int", color = MAGE_BLUE, intellect = 12 }, -- Scroll of Cat Familiar
 }
 
+local HUNTER_GREEN = { 0.67, 0.83, 0.45 }
+local ammoBonus = {}
+local ammoPattern
+
+-- Read from the tooltip so every arrow and bullet is covered, whatever the client's damage values.
+function D:AmmoBonus(itemID)
+    if not itemID then return nil end
+    if ammoBonus[itemID] then return ammoBonus[itemID], HUNTER_GREEN end
+    if select(6, C_Item.GetItemInfoInstant(itemID)) ~= Enum.ItemClass.Projectile then return nil end
+    ammoPattern = ammoPattern or "^" .. AMMO_DAMAGE_TEMPLATE
+        :gsub("[%(%)%.%+%-%*%?%[%]%^%$]", "%%%0")
+        :gsub("%%s", "([%%d%%.,]+)") .. "$"
+    local tooltip = C_TooltipInfo.GetItemByID(itemID)
+    for _, line in ipairs(tooltip and tooltip.lines or {}) do
+        local dps = line.leftText and line.leftText:match(ammoPattern)
+        if dps then
+            ammoBonus[itemID] = "+" .. dps
+            return ammoBonus[itemID], HUNTER_GREEN
+        end
+    end
+end
+
 -- Enchants we recognise but intentionally leave unbadged (e.g. a future no-stat
 -- proc). Keyed by name; keeps the dev-mode "unmapped enchant" logger quiet.
 D.ignoreNames = {}

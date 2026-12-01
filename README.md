@@ -97,6 +97,7 @@ Marks enchants, missives, and gems in your bags with a small stat code so you ca
 - Enchants also show an icon in the top right corner for the slot they go on.
 - Optionally tags item names in the Auction House browse list as well.
 - On WoW Forever, mage familiar scrolls show the Intellect their familiar gives, like '+2', in your bags and on your action bars, and the tooltip spells out the bonus and how long it lasts.
+- On WoW Forever, arrows and bullets show the damage per second they add, like '+1.5', in the top corner of the icon, clear of the stack count.
 - The stat text and the slot icon each have a toggle under Inventory, Item Icon Enhancements, with a live preview.
 
 ### Mass Delete
