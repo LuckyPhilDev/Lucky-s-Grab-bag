@@ -44,21 +44,36 @@ end
 -- ---------------------------------------------------------------------------
 
 -- Kept off the button itself: EllesmereUI's buttons are secure and it asks overlays to store nothing on them.
-local badges, slotIcons = {}, {}
+local badges, ammoBadges, slotIcons = {}, {}, {}
 
 -- EllesmereUI covers its item icon with _textOverlay, so badges parented lower would sit beneath it.
 local function BadgeParent(button)
     return button._textOverlay or button
 end
 
-local function GetBagBadge(button)
-    if badges[button] then return badges[button] end
+local function GetBadge(store, button, point, y)
+    if store[button] then return store[button] end
     local fs = BadgeParent(button):CreateFontString(nil, "OVERLAY", "GameFontNormalOutline")
-    fs:SetPoint("BOTTOMLEFT", button, "BOTTOMLEFT", 1, 1)
+    fs:SetPoint(point, button, point, 1, y)
     fs:SetDrawLayer("OVERLAY", 7)
     fs:SetShadowOffset(1, -1)
-    badges[button] = fs
+    store[button] = fs
     return fs
+end
+
+local function GetBagBadge(button)
+    return GetBadge(badges, button, "BOTTOMLEFT", 1)
+end
+
+-- Ammo stacks to 200, so its count fills the bottom of the icon.
+local function GetAmmoBadge(button)
+    return GetBadge(ammoBadges, button, "TOPLEFT", -1)
+end
+
+local function SetBadge(fs, text, color)
+    fs:SetText(text)
+    fs:SetTextColor(color[1], color[2], color[3])
+    fs:Show()
 end
 
 local SLOT_ICON_SIZE = 18
@@ -74,6 +89,7 @@ end
 
 local function HideBadges(button)
     if badges[button] then badges[button]:Hide() end
+    if ammoBadges[button] then ammoBadges[button]:Hide() end
     if slotIcons[button] then slotIcons[button]:Hide() end
 end
 
@@ -81,16 +97,13 @@ local function ShowBadges(button, itemID, name)
     MaybeLogUnmapped(itemID, name)
     HideBadges(button)
 
-    local short, _, color
+    local short, _, color, ammo, ammoColor
     if db.showEnchantBadges then
         short, _, color = Data:Resolve(itemID, name)
+        ammo, ammoColor = Data:AmmoBonus(itemID)
     end
-    if short then
-        local fs = GetBagBadge(button)
-        fs:SetText(short)
-        fs:SetTextColor(color[1], color[2], color[3])
-        fs:Show()
-    end
+    if short then SetBadge(GetBagBadge(button), short, color) end
+    if ammo then SetBadge(GetAmmoBadge(button), ammo, ammoColor) end
 
     local slotTexture = db.showEnchantSlotIcons and Data:SlotIcon(itemID, name)
     if slotTexture then
@@ -425,6 +438,25 @@ local function RegisterBaganator()
     )
 
     Baganator.API.RegisterCornerWidget(
+        "Ammo damage", "luckygrabbag_ammo_damage",
+        function(widget, details)
+            if not db.showEnchantBadges then return false end
+            local ammo, color = Data:AmmoBonus(details and details.itemID)
+            if not ammo then return false end
+            widget:SetText(ammo)
+            widget:SetTextColor(color[1], color[2], color[3])
+            return true
+        end,
+        function(itemButton)
+            local text = itemButton:CreateFontString(nil, "OVERLAY", "GameFontNormalOutline")
+            text:SetShadowOffset(1, -1)
+            text.sizeFont = true
+            return text
+        end,
+        { corner = "top_left", priority = 1 }
+    )
+
+    Baganator.API.RegisterCornerWidget(
         "Enchant slot icon", "luckygrabbag_enchant_slot",
         function(widget, details)
             if not db.showEnchantSlotIcons then return false end
@@ -476,10 +508,7 @@ end
 local function UpdateActionButton(button, kind, id)
     local entry = db.showEnchantBadges and kind == "item" and Data.byItemID[id]
     if entry then
-        local fs = GetBagBadge(button)
-        fs:SetText(entry.short)
-        fs:SetTextColor(entry.color[1], entry.color[2], entry.color[3])
-        fs:Show()
+        SetBadge(GetBagBadge(button), entry.short, entry.color)
     else
         HideBadges(button)
     end

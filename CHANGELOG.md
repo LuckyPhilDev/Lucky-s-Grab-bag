@@ -1,3 +1,8 @@
+## [Unreleased]
+
+### Added
+- **Ammo Damage Badges** On WoW Forever, arrows and bullets in your bags show the damage per second they add, like '+1.5' on Rough Arrows and '+3.5' on Sharp Arrows, in the top corner so the stack count stays clear. Part of the Stat Text setting.
+
 ## [1.43.0] - 2026-11-26
 
 ### Added

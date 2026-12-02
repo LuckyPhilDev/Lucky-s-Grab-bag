@@ -1,4 +1,4 @@
--- luacheck: globals LuckyGrabbag
+-- luacheck: globals LuckyGrabbag Enum AMMO_DAMAGE_TEMPLATE C_Item C_TooltipInfo
 
 -- Covers features/EnchantStats.lua: the quality icon is lifted out of the name
 -- so it can sit in its own column.
@@ -42,5 +42,23 @@ assert(Data:SlotIcon(nil, "Sunfire Silk Spellthread") == SLOT .. "legs")
 assert(Data:SlotIcon(nil, "Forest Hunter's Armor Kit") == SLOT .. "legs")
 assert(Data:SlotIcon(nil, "Enchant Cloak - Anything") == nil)
 assert(Data:SlotIcon(nil, "Quick Peridot") == nil)
+
+Enum = { ItemClass = { Projectile = 6 } }
+AMMO_DAMAGE_TEMPLATE = "Adds %s damage per second"
+local ITEMS = {
+    [2512] = { class = 6, lines = { "Rough Arrow", "Projectile", "Arrow", "Adds 1.5 damage per second" } },
+    [9999] = { class = 6, lines = { "Odd Pellet", "Projectile" } },
+    [2589] = { class = 7, lines = { "Linen Cloth", "Adds 1.5 damage per second" } },
+}
+C_Item = { GetItemInfoInstant = function(id) return nil, nil, nil, nil, nil, ITEMS[id].class end }
+C_TooltipInfo = { GetItemByID = function(id)
+    local lines = {}
+    for i, line in ipairs(ITEMS[id].lines) do lines[i] = { leftText = line } end
+    return { lines = lines }
+end }
+assert(Data:AmmoBonus(2512) == "+1.5")
+assert(Data:AmmoBonus(9999) == nil)
+assert(Data:AmmoBonus(2589) == nil)
+assert(Data:AmmoBonus(nil) == nil)
 
 print("EnchantStatsTest passed")
