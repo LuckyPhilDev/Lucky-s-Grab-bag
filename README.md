@@ -460,6 +460,10 @@ Lists your online friends on screen as plain text, with no window or background,
 - Each line shows the friend's name, then any of level, class, faction, location and the game they are playing. Battle.net friends show their Battle.net name before their character.
 - The game is shown when a friend is playing something other than your version of WoW.
 - Show Battle.net friends, character friends or both, and choose which kind comes first. Friends who are only in the Battle.net app are hidden unless you turn on *Out of Game Friends*.
+- Add your online guild members after your friends with *Guild Members*. Anyone already listed as a friend is not repeated.
+- Hide friends on another version of WoW or in another game with *Only This Version of WoW*, and friends on the other faction with *Hide Opposite Faction*.
+- Choose whether the list grows down or up from where you placed it, and turn on *Reverse Order* to flip it.
+- A friend's line is highlighted for 10 seconds when they come online. Change the length or set it to 0 to turn it off.
 - **Most Friends Shown** caps the list (6 by default). When more are online, your Battle.net favourites keep their places first.
 - Pick the font, including any from SharedMedia, its size, the overlay's opacity, the text colour and an optional drop shadow.
 - Colour character names and classes by class, or a friend's whole line. Faction letters can show blue for Alliance and red for Horde, and levels can take quest difficulty colours so friends near your level stand out.
@@ -612,8 +616,12 @@ The panel opens on a **What's New** list of the settings added in recent release
   - *Unlock to Move*: Lets you drag the overlay; a lock button beside it locks it again.
   - *Hide in Combat*: Hides the overlay while you are in combat.
   - *Battle.net Friends*, *Out of Game Friends* and *Character Friends*: Which friends are listed.
+  - *Guild Members*: Adds your online guild members after your friends.
+  - *Only This Version of WoW* and *Hide Opposite Faction*: Hide friends on other game versions or the other faction.
   - *Order*: Whether Battle.net or character friends come first.
   - *Most Friends Shown*: The longest the list gets (1 to 40), keeping Battle.net favourites first.
+  - *Reverse Order* and *Grow Direction*: Flip the list, and whether it grows down or up from where you placed it.
+  - *Highlight New Arrivals*: How long a friend's line is highlighted after they come online (0 to 30 seconds, 0 is off).
   - *Show*: Level, class, faction, location and game.
   - *Font*, *Font Size*, *Opacity*, *Drop Shadow* and *Text Colour*: How the text looks.
   - *Class Colours*, *Whole Line in Class Colour*, *Faction Colours* and *Level Difficulty Colours*: Optional colouring.

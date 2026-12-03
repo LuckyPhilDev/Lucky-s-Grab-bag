@@ -1218,6 +1218,7 @@ function LuckyGrabbag.Settings:Init(db, charDB)
         local SF = SS.friendsOverlay
         local FO = LuckyGrabbag.FriendsOverlay
         local since = "1.42.0"
+        local extrasSince = "1.44.1"
         local function apply() FO:Apply() end
         local function child(strings, opts)
             opts[1], opts.db, opts.parent = strings, db, SF.enabled
@@ -1231,6 +1232,9 @@ function LuckyGrabbag.Settings:Init(db, charDB)
         g:Toggle(child(SF.showBNet, { key = "friendsOverlayShowBNet" }))
         g:Toggle(child(SF.showOutOfGame, { key = "friendsOverlayShowOutOfGame" }))
         g:Toggle(child(SF.showCharacter, { key = "friendsOverlayShowCharacter" }))
+        g:Toggle(child(SF.showGuild, { key = "friendsOverlayShowGuild", since = extrasSince }))
+        g:Toggle(child(SF.sameVersionOnly, { key = "friendsOverlaySameVersionOnly", since = extrasSince }))
+        g:Toggle(child(SF.hideOtherFaction, { key = "friendsOverlayHideOtherFaction", since = extrasSince }))
         g:Select(child(SF.order, {
             key      = "friendsOverlayOrder",
             width    = 160,
@@ -1240,6 +1244,17 @@ function LuckyGrabbag.Settings:Init(db, charDB)
             },
         }))
         g:Slider(child(SF.max, { key = "friendsOverlayMax", min = 1, max = 40 }))
+        g:Toggle(child(SF.reverse, { key = "friendsOverlayReverse", since = extrasSince }))
+        g:Select(child(SF.growth, {
+            key      = "friendsOverlayGrowth",
+            since    = extrasSince,
+            width    = 160,
+            options  = {
+                { key = "down", label = SF.growth.down },
+                { key = "up",   label = SF.growth.up },
+            },
+        }))
+        g:Slider(child(SF.highlight, { key = "friendsOverlayHighlight", since = extrasSince, min = 0, max = 30, suffix = "s" }))
         g:MultiSelect(child(SF.fields, {
             options = {
                 { key = "level",    label = SF.fields.level },

@@ -9,10 +9,18 @@ local REFRESH_DELAY = 0.2
 local FONT_RETRY_DELAY = 0.1
 local FONT_RETRIES = 20
 local PLACEHOLDER_ALPHA = 0.25
+local HIGHLIGHT_COLOR = { 1, 1, 0 }
+local HIGHLIGHT_ALPHA = 0.7
+local PULSE_SECONDS = 0.8
+local PULSE_LOW_ALPHA = 0.35
+-- Friends and guild rosters load after login and after a source is switched on,
+-- so arrivals in that window are not news.
+local ARRIVAL_QUIET = 10
 local WOW_CLIENT = "WoW"
 local LAUNCHER_CLIENTS = { App = true, BSAp = true }
 local FOREVER_PROJECT_ID = 18
 local FACTION_COLORS = { Alliance = "ff4a8cff", Horde = "ffe03c3c" }
+local GUILD_EVENTS = { "GUILD_ROSTER_UPDATE", "PLAYER_GUILD_UPDATE" }
 
 local BUILTIN_FONTS = {
     { key = "Fonts\\FRIZQT__.TTF", label = "Friz Quadrata" },
@@ -31,6 +39,8 @@ local inCombat = false
 local active = false
 local classFileByName
 local fontRetries = 0
+local seen, highlightUntil, quietUntil = {}, {}, 0
+local QueueRefresh
 
 local function ColorText(hex, text)
     return "|c" .. hex .. text .. "|r"
@@ -122,26 +132,29 @@ local function BNetFriends(out)
             and (db.friendsOverlayShowOutOfGame or not LAUNCHER_CLIENTS[game.clientProgram])
         if inGame then
             local inWoW = game.clientProgram == WOW_CLIENT and game.characterName
+            local label = GameLabel(game)
             out[#out + 1] = {
+                key     = "b" .. info.bnetAccountID,
                 account = info.accountName ~= "" and info.accountName or info.battleTag,
                 name    = inWoW and game.characterName or nil,
                 level   = inWoW and game.characterLevel or nil,
                 class   = inWoW and game.className or nil,
                 faction = inWoW and game.factionName or nil,
                 area    = inWoW and game.areaName or nil,
-                game    = GameLabel(game),
+                game    = label,
+                elsewhere = label ~= nil,
                 favorite = info.isFavorite,
             }
         end
     end
 end
 
-local function CharacterFriends(out)
-    local faction = UnitFactionGroup("player")
+local function CharacterFriends(out, faction)
     for i = 1, C_FriendList.GetNumOnlineFriends() do
         local info = C_FriendList.GetFriendInfoByIndex(i)
         if info and info.connected then
             out[#out + 1] = {
+                key     = "c" .. info.name,
                 name    = info.name,
                 level   = info.level,
                 class   = info.className,
@@ -152,13 +165,70 @@ local function CharacterFriends(out)
     end
 end
 
+local function GuildMembers(out, faction)
+    if not IsInGuild() then return end
+    local listed, me = {}, UnitGUID("player")
+    for _, friend in ipairs(out) do
+        if friend.name then listed[Ambiguate(friend.name, "short")] = true end
+    end
+    for i = 1, GetNumGuildMembers() do
+        local name, _, _, level, class, zone, _, _, online, _, _, _, _, mobile, _, _, guid = GetGuildRosterInfo(i)
+        if online and not mobile and name and guid ~= me and not listed[Ambiguate(name, "short")] then
+            out[#out + 1] = {
+                key     = "g" .. name,
+                name    = Ambiguate(name, "guild"),
+                level   = level,
+                class   = class,
+                faction = faction,
+                area    = zone,
+            }
+        end
+    end
+end
+
+function FO.Keep(friend, playerFaction)
+    if db.friendsOverlaySameVersionOnly and friend.elsewhere then return false end
+    local otherFaction = FACTION_COLORS[friend.faction] and FACTION_COLORS[playerFaction]
+        and friend.faction ~= playerFaction
+    return not (db.friendsOverlayHideOtherFaction and otherFaction)
+end
+
 local function CollectFriends()
     local list = {}
+    local faction = UnitFactionGroup("player")
     local bnetFirst = db.friendsOverlayOrder ~= "characterFirst"
     if bnetFirst and db.friendsOverlayShowBNet then BNetFriends(list) end
-    if db.friendsOverlayShowCharacter then CharacterFriends(list) end
+    if db.friendsOverlayShowCharacter then CharacterFriends(list, faction) end
     if not bnetFirst and db.friendsOverlayShowBNet then BNetFriends(list) end
-    return list
+    if db.friendsOverlayShowGuild then GuildMembers(list, faction) end
+    local kept = {}
+    for _, friend in ipairs(list) do
+        if FO.Keep(friend, faction) then kept[#kept + 1] = friend end
+    end
+    return kept
+end
+
+function FO.TrackArrivals(friends, now)
+    local online = {}
+    local duration = db.friendsOverlayHighlight
+    for _, friend in ipairs(friends) do
+        online[friend.key] = true
+        if duration > 0 and now >= quietUntil and not seen[friend.key] then
+            highlightUntil[friend.key] = now + duration
+            C_Timer.After(duration, QueueRefresh)
+        end
+    end
+    seen = online
+end
+
+function FO.Highlighted(friend, now)
+    return (highlightUntil[friend.key] or 0) > now
+end
+
+local function Reversed(list)
+    local out = {}
+    for i = #list, 1, -1 do out[#out + 1] = list[i] end
+    return out
 end
 
 -- Favourites claim places first, but the kept friends stay in the chosen order.
@@ -179,11 +249,42 @@ function FO.Limit(friends, max)
     return limited
 end
 
+local function CreateHighlight(line)
+    local glow = frame:CreateTexture(nil, "BORDER")
+    glow:SetPoint("TOPLEFT", line, -4, 2)
+    glow:SetPoint("BOTTOMRIGHT", line, 16, -2)
+    glow:SetColorTexture(1, 1, 1)
+    glow:SetBlendMode("ADD")
+    local r, g, b = unpack(HIGHLIGHT_COLOR)
+    glow:SetGradient("HORIZONTAL", CreateColor(r, g, b, HIGHLIGHT_ALPHA), CreateColor(r, g, b, 0))
+    glow:Hide()
+    local pulse = glow:CreateAnimationGroup()
+    pulse:SetLooping("BOUNCE")
+    local fade = pulse:CreateAnimation("Alpha")
+    fade:SetFromAlpha(1)
+    fade:SetToAlpha(PULSE_LOW_ALPHA)
+    fade:SetDuration(PULSE_SECONDS)
+    fade:SetSmoothing("IN_OUT")
+    glow.pulse = pulse
+    return glow
+end
+
+local function SetHighlighted(line, highlighted)
+    local glow = line.highlight
+    glow:SetShown(highlighted)
+    if not highlighted then
+        glow.pulse:Stop()
+    elseif not glow.pulse:IsPlaying() then
+        glow.pulse:Play()
+    end
+end
+
 local function GetLine(i)
     local line = lines[i]
     if not line then
         line = frame:CreateFontString(nil, "OVERLAY")
         line:SetJustifyH("LEFT")
+        line.highlight = CreateHighlight(line)
         lines[i] = line
     end
     return line
@@ -191,7 +292,11 @@ end
 
 local function Render()
     local c = db.friendsOverlayColor
-    local friends = FO.Limit(CollectFriends(), db.friendsOverlayMax)
+    local now = GetTime()
+    local online = CollectFriends()
+    FO.TrackArrivals(online, now)
+    local friends = FO.Limit(online, db.friendsOverlayMax)
+    if db.friendsOverlayReverse then friends = Reversed(friends) end
     local shown = #friends
     local placeholder = shown == 0 and db.friendsOverlayUnlocked
     if placeholder then shown = 1 end
@@ -213,20 +318,26 @@ local function Render()
         if placeholder then
             line:SetText(LuckyGrabbag.Strings.friendsOverlay.placeholder)
             line:SetTextColor(c.r, c.g, c.b, PLACEHOLDER_ALPHA)
+            SetHighlighted(line, false)
         else
             local text, lineColor = FO.FormatFriend(friends[i])
             line:SetText(text)
+            -- Alpha must be explicit: the line may have last drawn the faded placeholder.
             if lineColor then
-                line:SetTextColor(lineColor.r, lineColor.g, lineColor.b)
+                line:SetTextColor(lineColor.r, lineColor.g, lineColor.b, 1)
             else
-                line:SetTextColor(c.r, c.g, c.b)
+                line:SetTextColor(c.r, c.g, c.b, 1)
             end
+            SetHighlighted(line, FO.Highlighted(friends[i], now))
         end
         line:Show()
         width = math.max(width, line:GetStringWidth())
         height = height + line:GetStringHeight() + LINE_SPACING
     end
-    for i = shown + 1, #lines do lines[i]:Hide() end
+    for i = shown + 1, #lines do
+        lines[i]:Hide()
+        SetHighlighted(lines[i], false)
+    end
     frame:SetSize(width, math.max(height, 1))
     return fontLoading
 end
@@ -250,15 +361,22 @@ local function Refresh()
 end
 
 -- Battle.net events arrive in bursts as friends zone, so a burst renders once.
-local function QueueRefresh()
+function QueueRefresh()
     if refreshPending then return end
     refreshPending = true
     C_Timer.After(REFRESH_DELAY, Refresh)
 end
 
-local function SavePosition()
-    local point, _, relPoint, x, y = frame:GetPoint()
-    db.friendsOverlayPos = { point = point, relPoint = relPoint, x = x, y = y }
+-- Pinning the corner the list grows away from keeps the first line still as it grows.
+local function AnchorToGrowth()
+    local left = frame:GetLeft()
+    if not left then return end
+    local up = db.friendsOverlayGrowth == "up"
+    local point = up and "BOTTOMLEFT" or "TOPLEFT"
+    local y = up and frame:GetBottom() or frame:GetTop()
+    frame:ClearAllPoints()
+    frame:SetPoint(point, UIParent, "BOTTOMLEFT", left, y)
+    db.friendsOverlayPos = { point = point, relPoint = "BOTTOMLEFT", x = left, y = y }
 end
 
 local function ApplyLock()
@@ -277,7 +395,7 @@ local function CreateOverlay()
     frame:SetScript("OnDragStart", frame.StartMoving)
     frame:SetScript("OnDragStop", function(f)
         f:StopMovingOrSizing()
-        SavePosition()
+        AnchorToGrowth()
     end)
 
     local pos = db.friendsOverlayPos
@@ -320,7 +438,10 @@ local FRIEND_EVENTS = {
     "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED",
 }
 
-eventFrame:SetScript("OnEvent", function(_, event)
+eventFrame:SetScript("OnEvent", function(_, event, canRequestRoster)
+    if event == "GUILD_ROSTER_UPDATE" and canRequestRoster then
+        C_GuildInfo.GuildRoster()
+    end
     if event == "PLAYER_REGEN_DISABLED" then
         inCombat = true
         Refresh()
@@ -349,24 +470,38 @@ function FO.FontOptions()
     return options
 end
 
+function FO.PreviewHighlight()
+    local duration = db.friendsOverlayHighlight
+    local now = GetTime()
+    for key in pairs(seen) do highlightUntil[key] = now + duration end
+    C_Timer.After(duration, QueueRefresh)
+    Refresh()
+end
+
 function FO:Apply()
+    eventFrame:UnregisterAllEvents()
     if not db.friendsOverlay then
-        eventFrame:UnregisterAllEvents()
         active = false
         if frame then frame:Hide() end
         return
     end
+    for _, event in ipairs(FRIEND_EVENTS) do eventFrame:RegisterEvent(event) end
+    if db.friendsOverlayShowGuild then
+        for _, event in ipairs(GUILD_EVENTS) do eventFrame:RegisterEvent(event) end
+        C_GuildInfo.GuildRoster()
+    end
     if not active then
         active = true
         if not frame then CreateOverlay() end
-        for _, event in ipairs(FRIEND_EVENTS) do eventFrame:RegisterEvent(event) end
         inCombat = InCombatLockdown()
         C_FriendList.ShowFriends()
     end
+    quietUntil = GetTime() + ARRIVAL_QUIET
     ApplyLock()
     frame:SetAlpha(db.friendsOverlayOpacity / 100)
     fontRetries = 0
     Refresh()
+    AnchorToGrowth()
 end
 
 function FO:Init(database)

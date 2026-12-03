@@ -544,6 +544,18 @@ LuckyGrabbag.Strings = LuckyStrings.New("LuckyGrabbag.Strings", {
                 label = "Character Friends",
                 desc  = "Lists your online character friends.",
             },
+            showGuild = {
+                label = "Guild Members",
+                desc  = "Also lists your online guild members, after your friends. Anyone already listed as a friend is not repeated.",
+            },
+            sameVersionOnly = {
+                label = "Only This Version of WoW",
+                desc  = "Hides Battle.net friends who are not playing your version of WoW, such as Retail friends while you are on WoW Forever, or friends in other games.",
+            },
+            hideOtherFaction = {
+                label = "Hide Opposite Faction",
+                desc  = "Hides friends playing a character of the other faction.",
+            },
             order = {
                 label = "Order",
                 desc  = "Which kind of friend is listed first.",
@@ -553,6 +565,20 @@ LuckyGrabbag.Strings = LuckyStrings.New("LuckyGrabbag.Strings", {
             max = {
                 label = "Most Friends Shown",
                 desc  = "The most friends the overlay lists. When more are online, your Battle.net favourites are kept first.",
+            },
+            reverse = {
+                label = "Reverse Order",
+                desc  = "Flips the list, so the friend normally listed first is listed last.",
+            },
+            growth = {
+                label = "Grow Direction",
+                desc  = "Which way the list grows as friends come online. The first line stays where you placed the overlay.",
+                down  = "Down",
+                up    = "Up",
+            },
+            highlight = {
+                label = "Highlight New Arrivals",
+                desc  = "How many seconds a friend's line stays highlighted after they come online. Set to 0 to turn it off.",
             },
             fields = {
                 label    = "Show",
