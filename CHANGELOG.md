@@ -1,3 +1,18 @@
+## [Unreleased]
+
+### Improved
+- **Guild Members** The Friends Overlay can list your online guild members after your friends, without repeating anyone already listed. (Thanks for the suggestion Tuulani)
+- **Only This Version of WoW** The Friends Overlay can hide Battle.net friends on another version of WoW or in another game, so Retail friends drop off while you play WoW Forever. (Thanks for the suggestion Tuulani)
+- **Hide Opposite Faction** The Friends Overlay can hide friends playing a character of the other faction. (Thanks for the suggestion Tuulani)
+- **Grow Direction** The Friends Overlay can grow up instead of down, so the first line stays where you placed it and new friends stack above. (Thanks for the suggestion Tuulani)
+- **Reverse Order** Flips the Friends Overlay list end to end. (Thanks for the suggestion Tuulani)
+- **Highlight New Arrivals** A friend's line on the Friends Overlay lights up for 10 seconds when they come online, adjustable from 0 to 30. (Thanks for the suggestion Tuulani)
+
+### Fixed
+- The Friends Overlay no longer errors when its chosen SharedMedia font has been removed or renamed by the addon that provided it, and shows Friz Quadrata instead.
+- A newly picked Friends Overlay font no longer looks like it failed: the overlay says it is loading the font and switches as soon as it is ready.
+- The top line of the Friends Overlay no longer stays faded after the overlay showed its drag placeholder. (Thanks for the report Tuulani)
+
 ## [1.44.0] - 2026-12-02
 
 ### Added

@@ -1,4 +1,4 @@
--- luacheck: globals CreateFrame LuckyGrabbag LuckyUtils LuckyStrings LibStub print
+-- luacheck: globals CreateFrame LuckyGrabbag LuckyUtils LuckyStrings LibStub print C_Timer
 -- luacheck: globals LOCALIZED_CLASS_NAMES_MALE LOCALIZED_CLASS_NAMES_FEMALE RAID_CLASS_COLORS GetQuestDifficultyColor
 --
 -- Run from the addon root: lua tests/FriendsOverlayTest.lua
@@ -60,6 +60,22 @@ assert(names(FO.Limit(online, 2)) == "b d", "favourites claim places first")
 assert(names(FO.Limit(online, 3)) == "a b d", "kept friends stay in order")
 assert(names(FO.Limit(online, 6)) == "a b c d", "short lists are untouched")
 
+db.friendsOverlaySameVersionOnly, db.friendsOverlayHideOtherFaction = true, true
+assert(not FO.Keep({ elsewhere = true }, "Alliance"), "other versions hidden")
+assert(not FO.Keep({ faction = "Horde" }, "Alliance"), "opposite faction hidden")
+assert(FO.Keep({ faction = "Alliance" }, "Alliance"), "own faction kept")
+assert(FO.Keep({ faction = "Horde" }, "Neutral"), "a neutral player hides no one")
+
+local timers = 0
+C_Timer = { After = function() timers = timers + 1 end }
+db.friendsOverlayHighlight = 10
+local quail, golmund = { key = "b1" }, { key = "c2" }
+FO.TrackArrivals({ quail }, 100)
+FO.TrackArrivals({ quail, golmund }, 120)
+assert(FO.Highlighted(golmund, 125) and not FO.Highlighted(quail, 125), "only the arrival is highlighted")
+assert(not FO.Highlighted(golmund, 131), "highlight expires")
+assert(timers == 2, "each arrival queues a refresh for its expiry")
+
 local sharedFonts = { ["Friz Quadrata TT"] = "Fonts\\FRIZQT__.TTF", ["Expressway"] = "Interface\\Expressway.ttf" }
 function LibStub()
     return {
@@ -71,5 +87,11 @@ local fontLabels = {}
 for _, font in ipairs(FO.FontOptions()) do fontLabels[#fontLabels + 1] = font.label end
 assert(table.concat(fontLabels, ", ") == "Friz Quadrata, Arial Narrow, Skurri, Morpheus, Expressway",
     table.concat(fontLabels, ", "))
+
+local expressway, friz = sharedFonts.Expressway, sharedFonts["Friz Quadrata TT"]
+assert(FO.AvailableFont(expressway) == expressway, "registered font kept")
+assert(FO.AvailableFont(expressway:upper()) == expressway:upper(), "path case ignored")
+assert(FO.AvailableFont(expressway .. ".gone") == friz,
+    "a font whose file is gone falls back to Friz Quadrata")
 
 print("FriendsOverlayTest: all passed")
