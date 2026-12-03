@@ -1,4 +1,4 @@
-## [Unreleased]
+## [1.44.1] - 2026-12-03
 
 ### Improved
 - **Guild Members** The Friends Overlay can list your online guild members after your friends, without repeating anyone already listed. (Thanks for the suggestion Tuulani)
