@@ -76,7 +76,7 @@ assert(FO.Highlighted(golmund, 125) and not FO.Highlighted(quail, 125), "only th
 assert(not FO.Highlighted(golmund, 131), "highlight expires")
 assert(timers == 2, "each arrival queues a refresh for its expiry")
 
-local sharedFonts ={ ["Friz Quadrata TT"] = "Fonts\\FRIZQT__.TTF", ["Expressway"] = "Interface\\Expressway.ttf" }
+local sharedFonts = { ["Friz Quadrata TT"] = "Fonts\\FRIZQT__.TTF", ["Expressway"] = "Interface\\Expressway.ttf" }
 function LibStub()
     return {
         List = function() return { "Friz Quadrata TT", "Expressway" } end,
@@ -87,5 +87,11 @@ local fontLabels = {}
 for _, font in ipairs(FO.FontOptions()) do fontLabels[#fontLabels + 1] = font.label end
 assert(table.concat(fontLabels, ", ") == "Friz Quadrata, Arial Narrow, Skurri, Morpheus, Expressway",
     table.concat(fontLabels, ", "))
+
+local expressway, friz = sharedFonts.Expressway, sharedFonts["Friz Quadrata TT"]
+assert(FO.AvailableFont(expressway) == expressway, "registered font kept")
+assert(FO.AvailableFont(expressway:upper()) == expressway:upper(), "path case ignored")
+assert(FO.AvailableFont(expressway .. ".gone") == friz,
+    "a font whose file is gone falls back to Friz Quadrata")
 
 print("FriendsOverlayTest: all passed")

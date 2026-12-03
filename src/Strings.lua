@@ -394,6 +394,7 @@ LuckyGrabbag.Strings = LuckyStrings.New("LuckyGrabbag.Strings", {
 
     friendsOverlay = {
         placeholder = "Friends Overlay: drag to move",
+        fontLoading = "Loading font...",
         lock        = "Lock Position",
         lockDesc    = "Locks the overlay in place so the mouse passes through it. Unlock it again in settings under Social.",
         alliance    = "A",

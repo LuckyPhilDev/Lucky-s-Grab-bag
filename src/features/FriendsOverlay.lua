@@ -7,7 +7,7 @@ local FO = LuckyGrabbag.FriendsOverlay
 local LINE_SPACING = 2
 local REFRESH_DELAY = 0.2
 local FONT_RETRY_DELAY = 0.1
-local FONT_RETRIES = 20
+local FONT_RETRIES = 9
 local PLACEHOLDER_ALPHA = 0.25
 local HIGHLIGHT_COLOR = { 1, 1, 0 }
 local HIGHLIGHT_ALPHA = 0.7
@@ -41,6 +41,7 @@ local classFileByName
 local fontRetries = 0
 local seen, highlightUntil, quietUntil = {}, {}, 0
 local QueueRefresh
+local activeFont
 
 local function ColorText(hex, text)
     return "|c" .. hex .. text .. "|r"
@@ -297,38 +298,39 @@ local function Render()
     FO.TrackArrivals(online, now)
     local friends = FO.Limit(online, db.friendsOverlayMax)
     if db.friendsOverlayReverse then friends = Reversed(friends) end
-    local shown = #friends
-    local placeholder = shown == 0 and db.friendsOverlayUnlocked
-    if placeholder then shown = 1 end
+    -- SetFont fails while a font file loads on first use; Refresh retries.
+    local fontLoading = not GetLine(1):SetFont(activeFont, db.friendsOverlaySize, "")
+    local font = fontLoading and BUILTIN_FONTS[1].key or activeFont
 
-    local fontLoading = false
+    local S = LuckyGrabbag.Strings.friendsOverlay
+    local notes = {}
+    if #friends == 0 and db.friendsOverlayUnlocked then notes[1] = S.placeholder end
+    if fontLoading and fontRetries < FONT_RETRIES then notes[#notes + 1] = S.fontLoading end
+    local shown = #friends + #notes
+
     local width, height = 1, 0
     for i = 1, shown do
         local line = GetLine(i)
-        -- SetFont fails while a font file loads on first use, and for a SharedMedia
-        -- font whose addon is gone; Refresh retries in case it is the first.
-        if not line:SetFont(db.friendsOverlayFont, db.friendsOverlaySize, "") then
-            line:SetFont(BUILTIN_FONTS[1].key, db.friendsOverlaySize, "")
-            fontLoading = true
-        end
+        line:SetFont(font, db.friendsOverlaySize, "")
         line:SetShadowOffset(1, -1)
         line:SetShadowColor(0, 0, 0, db.friendsOverlayShadow and 1 or 0)
         line:ClearAllPoints()
         line:SetPoint("TOPLEFT", 0, -height)
-        if placeholder then
-            line:SetText(LuckyGrabbag.Strings.friendsOverlay.placeholder)
-            line:SetTextColor(c.r, c.g, c.b, PLACEHOLDER_ALPHA)
-            SetHighlighted(line, false)
-        else
-            local text, lineColor = FO.FormatFriend(friends[i])
+        local friend = friends[i]
+        if friend then
+            local text, lineColor = FO.FormatFriend(friend)
             line:SetText(text)
-            -- Alpha must be explicit: the line may have last drawn the faded placeholder.
+            -- Alpha must be explicit: the line may have last drawn a faded note.
             if lineColor then
                 line:SetTextColor(lineColor.r, lineColor.g, lineColor.b, 1)
             else
                 line:SetTextColor(c.r, c.g, c.b, 1)
             end
-            SetHighlighted(line, FO.Highlighted(friends[i], now))
+            SetHighlighted(line, FO.Highlighted(friend, now))
+        else
+            line:SetText(notes[i - #friends])
+            line:SetTextColor(c.r, c.g, c.b, PLACEHOLDER_ALPHA)
+            SetHighlighted(line, false)
         end
         line:Show()
         width = math.max(width, line:GetStringWidth())
@@ -356,7 +358,7 @@ local function Refresh()
         fontRetries = 0
     elseif fontRetries < FONT_RETRIES then
         fontRetries = fontRetries + 1
-        C_Timer.After(FONT_RETRY_DELAY, Refresh)
+        C_Timer.After(FONT_RETRY_DELAY * 2 ^ fontRetries, Refresh)
     end
 end
 
@@ -478,6 +480,16 @@ function FO.PreviewHighlight()
     Refresh()
 end
 
+-- A saved SharedMedia path goes stale when its addon is removed or renames the file,
+-- and SetFont on a missing file reports an error on every attempt.
+function FO.AvailableFont(path)
+    local wanted = path:lower()
+    for _, font in ipairs(FO.FontOptions()) do
+        if font.key:lower() == wanted then return path end
+    end
+    return BUILTIN_FONTS[1].key
+end
+
 function FO:Apply()
     eventFrame:UnregisterAllEvents()
     if not db.friendsOverlay then
@@ -497,6 +509,7 @@ function FO:Apply()
         C_FriendList.ShowFriends()
     end
     quietUntil = GetTime() + ARRIVAL_QUIET
+    activeFont = FO.AvailableFont(db.friendsOverlayFont)
     ApplyLock()
     frame:SetAlpha(db.friendsOverlayOpacity / 100)
     fontRetries = 0

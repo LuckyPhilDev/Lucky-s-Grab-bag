@@ -9,6 +9,8 @@
 - **Highlight New Arrivals** A friend's line on the Friends Overlay lights up for 10 seconds when they come online, adjustable from 0 to 30. (Thanks for the suggestion Tuulani)
 
 ### Fixed
+- The Friends Overlay no longer errors when its chosen SharedMedia font has been removed or renamed by the addon that provided it, and shows Friz Quadrata instead.
+- A newly picked Friends Overlay font no longer looks like it failed: the overlay says it is loading the font and switches as soon as it is ready.
 - The top line of the Friends Overlay no longer stays faded after the overlay showed its drag placeholder. (Thanks for the report Tuulani)
 
 ## [1.44.0] - 2026-12-02
