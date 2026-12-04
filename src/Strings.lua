@@ -471,6 +471,10 @@ LuckyGrabbag.Strings = LuckyStrings.New("LuckyGrabbag.Strings", {
             remindersHousing = "Housing",
             remindersRewards = "Rewards",
             remindersInventory = "Inventory",
+            friendsWho     = "Who's Listed",
+            friendsLayout  = "Layout",
+            friendsText    = "Text",
+            friendsLines   = "Line Details",
         },
         devMode = {
             label = "Dev Mode",
@@ -573,7 +577,7 @@ LuckyGrabbag.Strings = LuckyStrings.New("LuckyGrabbag.Strings", {
             },
             growth = {
                 label = "Grow Direction",
-                desc  = "Which way the list grows as friends come online. The first line stays where you placed the overlay.",
+                desc  = "Which edge of the overlay stays where you placed it as the list grows. Down keeps the top edge, Up keeps the bottom edge. Turn on Reverse Order too to keep the first friend next to that edge.",
                 down  = "Down",
                 up    = "Up",
             },

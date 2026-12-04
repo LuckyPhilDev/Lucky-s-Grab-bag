@@ -615,15 +615,15 @@ The panel opens on a **What's New** list of the settings added in recent release
 - *Friends Overlay*: Lists your online friends on screen as plain text.
   - *Unlock to Move*: Lets you drag the overlay; a lock button beside it locks it again.
   - *Hide in Combat*: Hides the overlay while you are in combat.
-  - *Battle.net Friends*, *Out of Game Friends* and *Character Friends*: Which friends are listed.
-  - *Guild Members*: Adds your online guild members after your friends.
-  - *Only This Version of WoW* and *Hide Opposite Faction*: Hide friends on other game versions or the other faction.
-  - *Order*: Whether Battle.net or character friends come first.
+  - *Battle.net Friends*: Lists your Battle.net friends, with *Out of Game Friends* adding those signed in to the app but not playing, and *Only This Version of WoW* hiding those on another version or game.
+  - *Character Friends* and *Guild Members*: Lists your character friends, and your online guild members after your friends.
+  - *Hide Opposite Faction*: Hides friends playing the other faction.
+  - *Order* and *Reverse Order*: Whether Battle.net or character friends come first, and flipping the whole list.
+  - *Grow Direction*: Which edge stays where you placed the overlay as the list grows.
   - *Most Friends Shown*: The longest the list gets (1 to 40), keeping Battle.net favourites first.
-  - *Reverse Order* and *Grow Direction*: Flip the list, and whether it grows down or up from where you placed it.
   - *Highlight New Arrivals*: How long a friend's line is highlighted after they come online (0 to 30 seconds, 0 is off).
+  - *Font*, *Font Size*, *Opacity*, *Drop Shadow* and *Text Colour*: How the text looks. Click the Text Colour swatch to pick a colour.
   - *Show*: Level, class, faction, location and game.
-  - *Font*, *Font Size*, *Opacity*, *Drop Shadow* and *Text Colour*: How the text looks.
   - *Class Colours*, *Whole Line in Class Colour*, *Faction Colours* and *Level Difficulty Colours*: Optional colouring.
 
 **Interface**

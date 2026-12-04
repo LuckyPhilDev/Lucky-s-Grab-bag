@@ -1221,7 +1221,7 @@ function LuckyGrabbag.Settings:Init(db, charDB)
         local extrasSince = "1.44.1"
         local function apply() FO:Apply() end
         local function child(strings, opts)
-            opts[1], opts.db, opts.parent = strings, db, SF.enabled
+            opts[1], opts.db, opts.parent = strings, db, opts.parent or SF.enabled
             opts.onToggle, opts.onChanged, opts.onSelect = apply, apply, apply
             return opts
         end
@@ -1229,32 +1229,54 @@ function LuckyGrabbag.Settings:Init(db, charDB)
         g:Toggle({ SF.enabled, key = "friendsOverlay", db = db, since = since, onToggle = apply })
         g:Toggle(child(SF.unlocked, { key = "friendsOverlayUnlocked" }))
         g:Toggle(child(SF.hideInCombat, { key = "friendsOverlayHideInCombat" }))
+
+        g:Section(SS.sections.friendsWho)
         g:Toggle(child(SF.showBNet, { key = "friendsOverlayShowBNet" }))
-        g:Toggle(child(SF.showOutOfGame, { key = "friendsOverlayShowOutOfGame" }))
+        g:Toggle(child(SF.showOutOfGame, { key = "friendsOverlayShowOutOfGame", parent = SF.showBNet }))
+        g:Toggle(child(SF.sameVersionOnly, { key = "friendsOverlaySameVersionOnly", parent = SF.showBNet,
+            since = extrasSince }))
         g:Toggle(child(SF.showCharacter, { key = "friendsOverlayShowCharacter" }))
         g:Toggle(child(SF.showGuild, { key = "friendsOverlayShowGuild", since = extrasSince }))
-        g:Toggle(child(SF.sameVersionOnly, { key = "friendsOverlaySameVersionOnly", since = extrasSince }))
         g:Toggle(child(SF.hideOtherFaction, { key = "friendsOverlayHideOtherFaction", since = extrasSince }))
+
+        g:Section(SS.sections.friendsLayout)
         g:Select(child(SF.order, {
             key      = "friendsOverlayOrder",
             width    = 160,
+            newLine  = true,
             options  = {
                 { key = "bnetFirst",      label = SF.order.bnetFirst },
                 { key = "characterFirst", label = SF.order.characterFirst },
             },
         }))
-        g:Slider(child(SF.max, { key = "friendsOverlayMax", min = 1, max = 40 }))
         g:Toggle(child(SF.reverse, { key = "friendsOverlayReverse", since = extrasSince }))
         g:Select(child(SF.growth, {
             key      = "friendsOverlayGrowth",
             since    = extrasSince,
             width    = 160,
+            newLine  = true,
             options  = {
                 { key = "down", label = SF.growth.down },
                 { key = "up",   label = SF.growth.up },
             },
         }))
+        g:Slider(child(SF.max, { key = "friendsOverlayMax", min = 1, max = 40 }))
         g:Slider(child(SF.highlight, { key = "friendsOverlayHighlight", since = extrasSince, min = 0, max = 30, suffix = "s" }))
+
+        g:Section(SS.sections.friendsText)
+        g:Select(child(SF.font, {
+            key      = "friendsOverlayFont",
+            width    = 160,
+            newLine  = true,
+            options  = FO.FontOptions(),
+            onSelect = apply,
+        }))
+        g:Slider(child(SF.size, { key = "friendsOverlaySize", min = 8, max = 32 }))
+        g:Slider(child(SF.opacity, { key = "friendsOverlayOpacity", min = 10, max = 100, step = 5, suffix = "%" }))
+        g:Toggle(child(SF.shadow, { key = "friendsOverlayShadow" }))
+        g:Color(child(SF.color, { key = "friendsOverlayColor" }))
+
+        g:Section(SS.sections.friendsLines)
         g:MultiSelect(child(SF.fields, {
             options = {
                 { key = "level",    label = SF.fields.level },
@@ -1270,30 +1292,6 @@ function LuckyGrabbag.Settings:Init(db, charDB)
                 location = "friendsOverlayShowLocation",
                 game     = "friendsOverlayShowGame",
             },
-        }))
-        g:Select(child(SF.font, {
-            key      = "friendsOverlayFont",
-            width    = 160,
-            options  = FO.FontOptions(),
-            onSelect = apply,
-        }))
-        g:Slider(child(SF.size, { key = "friendsOverlaySize", min = 8, max = 32 }))
-        g:Slider(child(SF.opacity, { key = "friendsOverlayOpacity", min = 10, max = 100, step = 5, suffix = "%" }))
-        g:Toggle(child(SF.shadow, { key = "friendsOverlayShadow" }))
-        g:Button(child(SF.color, {
-            onClick = function()
-                local c = db.friendsOverlayColor
-                local before = { r = c.r, g = c.g, b = c.b }
-                local function setColor(r, gr, b)
-                    c.r, c.g, c.b = r, gr, b
-                    apply()
-                end
-                ColorPickerFrame:SetupColorPickerAndShow({
-                    r = c.r, g = c.g, b = c.b,
-                    swatchFunc = function() setColor(ColorPickerFrame:GetColorRGB()) end,
-                    cancelFunc = function() setColor(before.r, before.g, before.b) end,
-                })
-            end,
         }))
         g:Toggle(child(SF.classColors, { key = "friendsOverlayClassColors" }))
         g:Toggle(child(SF.wholeLineClass, { key = "friendsOverlayWholeLineClass" }))
