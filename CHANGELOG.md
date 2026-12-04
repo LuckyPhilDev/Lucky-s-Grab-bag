@@ -1,3 +1,8 @@
+## [Unreleased]
+
+### Improved
+- **Friends Overlay settings** The Social settings are split into Who's Listed, Layout, Text and Line Details sections, so each option is quicker to find. Out of Game Friends and Only This Version of WoW sit under Battle.net Friends and switch off with it, and Text Colour is a swatch of the current colour.
+
 ## [1.44.1] - 2026-12-03
 
 ### Improved

@@ -31,7 +31,7 @@ local function newGroup(title)
             return self
         end
     end
-    for _, kind in ipairs({ "Toggle", "Select", "Slider", "Button", "MultiSelect", "Notice", "Section", "Frame" }) do
+    for _, kind in ipairs({ "Toggle", "Select", "Slider", "Button", "MultiSelect", "Color", "Notice", "Section", "Frame" }) do
         group[kind] = record(kind)
     end
     return group
