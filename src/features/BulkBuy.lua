@@ -435,6 +435,8 @@ local function OnModifiedClick(button, mouseButton)
     local info = C_MerchantFrame.GetItemInfo(index)
     if not info then return end
 
+    -- Hiding also drops a question still open about the last item picked.
+    if frame then frame:Hide() else CreateWindow() end
     wipe(order)
     order.itemIndex = index
     order.itemName = info.name
@@ -443,7 +445,6 @@ local function OnModifiedClick(button, mouseButton)
     order.available = info.numAvailable
     order.itemLink = GetMerchantItemLink(index)
     order.altMode = false
-    if not frame then CreateWindow() end
 
     if not order.itemLink then
         local dialog = StaticPopup_Show("LUCKYGB_BULK_BUY_CONFIRM_ONE", S().confirm:format(order.preset, order.itemName))
@@ -501,5 +502,6 @@ function LuckyGrabbag.BulkBuy:Init(database)
     eventFrame:RegisterEvent("MERCHANT_CLOSED")
     eventFrame:SetScript("OnEvent", function()
         if frame then frame:Hide() end
+        StaticPopup_Hide("LUCKYGB_BULK_BUY_CONFIRM_ONE")
     end)
 end

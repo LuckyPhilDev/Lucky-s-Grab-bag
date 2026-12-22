@@ -13,7 +13,6 @@ local RAID_DIFFICULTY_KEYS = {
 }
 
 local db
-local weEnabledLogging = false
 local userSuppressed = false  -- user turned logging off mid-instance; respect it until they leave
 
 local DevLog = LuckyGrabbag.Logger("AutoCombatLog")
@@ -96,15 +95,26 @@ local function GetDesiredState()
     return false
 end
 
+local restored = false
+
+-- Logging runs on through a /reload, so that this addon started it is saved. It ends with the
+-- game client, so what was saved only holds while logging is still running.
+local function RestoreSession()
+    if restored then return end
+    restored = true
+    db.autoCombatLogStarted = db.autoCombatLogStarted and LoggingCombat() or nil
+end
+
 local function UpdateLogging()
     if not db then return end
+    RestoreSession()
     local want, label = GetDesiredState()
     local active = LoggingCombat()
     local S = LuckyGrabbag.Strings
 
-    if want and weEnabledLogging and not active then
+    if want and db.autoCombatLogStarted and not active then
         -- The user switched logging off mid-instance; don't fight them.
-        weEnabledLogging = false
+        db.autoCombatLogStarted = nil
         userSuppressed = true
         DevLog("User disabled logging manually; suppressed until they leave")
         return
@@ -112,14 +122,14 @@ local function UpdateLogging()
 
     if want and not active and not userSuppressed then
         LoggingCombat(true)
-        weEnabledLogging = true
+        db.autoCombatLogStarted = true
         print(S.addon.prefix .. " " .. string.format(S.autoCombatLog.started, label))
         DevLog("Logging enabled")
     elseif not want then
         userSuppressed = false
-        if active and weEnabledLogging then
+        if active and db.autoCombatLogStarted then
             LoggingCombat(false)
-            weEnabledLogging = false
+            db.autoCombatLogStarted = nil
             print(S.addon.prefix .. " " .. S.autoCombatLog.stopped)
             DevLog("Logging disabled")
         end

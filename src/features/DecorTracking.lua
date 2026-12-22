@@ -438,14 +438,15 @@ end
 -- Vendors
 -------------------------------------------------------------------------------
 
---- How many of the decor this merchant slot grants you still need, or 0.
+--- How many of the decor this merchant slot grants you still need, or 0. An order
+--- still going out counts as bought, so a second click does not repeat it.
 local function NeededAtMerchantIndex(index)
     local link = GetMerchantItemLink(index)
     if not link then return 0 end
 
     local entryInfo = C_HousingCatalog.GetCatalogEntryInfoByItem(link)
     local required = entryInfo and db.decorList[entryInfo.recordID]
-    if not required then return 0 end
+    if not required or LuckyGrabbag.IsMerchantPurchaseQueued(index) then return 0 end
 
     return StillNeeded(entryInfo.recordID, required)
 end
@@ -743,6 +744,7 @@ function Feature:Init(database)
         if event == "ADDON_LOADED" then
             if arg1 == "Blizzard_HousingBlueprint" then CreateTrackButton() end
         elseif event == "MERCHANT_CLOSED" then
+            StaticPopup_Hide("LUCKYGB_DECOR_BUY_ALL")
             UpdateBuyAllButton()
         else
             Feature:Refresh()

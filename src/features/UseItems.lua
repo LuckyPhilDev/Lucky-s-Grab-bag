@@ -42,7 +42,6 @@ local db
 local containerFrame
 local buttons = {}
 local showOutsideRestAreas = false
-local inCombat = false
 
 local DevLog = LuckyGrabbag.Logger("UseItems")
 
@@ -313,8 +312,9 @@ local function UpdateCooldowns()
 end
 
 local function UpdateButtons()
-    DevLog("UpdateButtons called, inCombat=%s showUseItems=%s", tostring(inCombat), tostring(db.showUseItems))
-    if inCombat then
+    DevLog("UpdateButtons called, showUseItems=%s", tostring(db.showUseItems))
+    -- Asked rather than remembered: a /reload in combat never sends PLAYER_REGEN_DISABLED.
+    if InCombatLockdown() then
         DevLog("Skipping update (in combat)")
         return
     end
@@ -588,17 +588,11 @@ function LuckyGrabbag.UseItems:Init(database)
     eventFrame:RegisterEvent("BAG_UPDATE_DELAYED")
     eventFrame:RegisterEvent("BAG_UPDATE_COOLDOWN")
     eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
-    eventFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
     eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
     eventFrame:RegisterEvent("PLAYER_UPDATE_RESTING")
     eventFrame:RegisterEvent("ZONE_CHANGED_NEW_AREA")
     eventFrame:SetScript("OnEvent", function(_, event)
-        if event == "PLAYER_REGEN_DISABLED" then
-            inCombat = true
-        elseif event == "PLAYER_REGEN_ENABLED" then
-            inCombat = false
-            UpdateButtons()
-        elseif event == "BAG_UPDATE_COOLDOWN" then
+        if event == "BAG_UPDATE_COOLDOWN" then
             UpdateCooldowns()
         else
             UpdateButtons()

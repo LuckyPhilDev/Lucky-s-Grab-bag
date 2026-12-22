@@ -30,6 +30,22 @@ local function ProcessBuyQueue()
     if #buyQueue == 0 then StopBuying() end
 end
 
+-- Orders are by merchant slot, which means something else at the next vendor.
+local events = CreateFrame("Frame")
+events:RegisterEvent("MERCHANT_CLOSED")
+events:SetScript("OnEvent", function()
+    wipe(buyQueue)
+    StopBuying()
+end)
+
+--- Whether an order for a merchant item is still going out.
+function LuckyGrabbag.IsMerchantPurchaseQueued(index)
+    for _, job in ipairs(buyQueue) do
+        if job.index == index then return true end
+    end
+    return false
+end
+
 ---@param index number merchant item index
 ---@param quantity number total items to buy
 ---@param perCall number most items one BuyMerchantItem call may buy

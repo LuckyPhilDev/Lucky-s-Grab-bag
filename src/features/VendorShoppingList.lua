@@ -56,14 +56,10 @@ local function BundlesFor(units, bundle)
     return math.ceil(units / bundle)
 end
 
+-- BuyMerchantItem counts items, not bundles.
 local function Buy(index, units, bundle)
-    local remaining = BundlesFor(units, bundle)
-    local perCall = GetMerchantItemMaxStack(index) ---@diagnostic disable-line: undefined-global
-    while remaining > 0 do
-        local count = math.min(remaining, perCall)
-        BuyMerchantItem(index, count) ---@diagnostic disable-line: undefined-global
-        remaining = remaining - count
-    end
+    LuckyGrabbag.QueueMerchantPurchase(index, BundlesFor(units, bundle) * bundle,
+        math.max(GetMerchantItemMaxStack(index) or 1, 1)) ---@diagnostic disable-line: undefined-global
 end
 
 local function HideTooltip()

@@ -241,6 +241,8 @@ local function OnCommodityEvent(event, unitPrice, totalPrice)
     local S = LuckyGrabbag.Strings.questShopping
 
     if event == "COMMODITY_PRICE_UPDATED" then
+        -- The price on screen no longer holds, so the next click asks again.
+        if quote and totalPrice ~= quote.totalPrice then quote = nil end
         if not awaiting then return end
         quote = {
             itemID     = awaiting.itemID,

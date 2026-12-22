@@ -339,6 +339,15 @@ Fire("COMMODITY_PRICE_UPDATED", 500, 1000)
 assert(Hint() == S.tooltipConfirm:format("2x Dawn Crystal", "1000c"),
     "once priced the tooltip should name the item and the total, got " .. tostring(Hint()))
 
+-- The market moving under a quote means the total on screen is no longer what buying would cost.
+Fire("COMMODITY_PRICE_UPDATED", 900, 1800)
+ah.started = nil
+Click()
+assert(ah.confirmed == nil, "a price that moved must not be paid without being shown")
+assert(ah.started ~= nil, "the click after the price moved should ask again")
+Fire("COMMODITY_PRICE_UPDATED", 500, 1000)
+Fire("COMMODITY_PRICE_UPDATED", 500, 1000)
+
 Click()
 assert(ah.confirmed ~= nil, "the click after the price should buy")
 assert(ah.confirmed[1] == 1001 and ah.confirmed[2] == 2,

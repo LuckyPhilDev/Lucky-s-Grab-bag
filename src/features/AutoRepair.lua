@@ -8,6 +8,13 @@ local DevLog = LuckyGrabbag.Logger("AutoRepair")
 
 local FormatCost = LuckyUtils.FormatMoney
 
+-- The guild pays the whole bill or none of it. A withdrawal limit of -1 is no limit.
+local function GuildCanPay(cost)
+    if not CanGuildBankRepair() then return false end
+    local allowance = GetGuildBankWithdrawMoney()
+    return (allowance == -1 or allowance >= cost) and GetGuildBankMoney() >= cost
+end
+
 local function TryRepair()
     if not db.autoRepair then return end
 
@@ -17,8 +24,10 @@ local function TryRepair()
         return
     end
 
-    local useGuild = db.autoRepairUseGuildFunds and CanGuildBankRepair()
+    local useGuild = db.autoRepairUseGuildFunds and GuildCanPay(cost)
     RepairAllItems(useGuild)
+    -- The game shows its own error for this.
+    if not useGuild and GetMoney() < cost then return end
 
     local S = LuckyGrabbag.Strings.autoRepair
     local source = useGuild and S.guildFunds or S.personalFunds
