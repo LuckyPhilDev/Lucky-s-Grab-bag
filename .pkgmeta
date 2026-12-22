@@ -1,5 +1,8 @@
 package-as: Luckys_Grab_Bag
 
+ignore:
+  - tests
+
 move-folders:
   Luckys_Grab_Bag/src: Luckys_Grab_Bag
 
