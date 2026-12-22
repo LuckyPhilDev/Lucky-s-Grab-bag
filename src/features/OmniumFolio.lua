@@ -15,6 +15,7 @@ local lastSpecID
 local restoring = false
 
 local DevLog = LuckyGrabbag.Logger("OmniumFolio")
+local TraitUtils = LuckyGrabbag.TraitUtils
 
 local function CurrentSpecID()
     local specIndex = C_SpecializationInfo.GetSpecialization()
@@ -40,22 +41,6 @@ local function Snapshot()
     DevLog("Saved rune snapshot for spec " .. specID)
 end
 
-local function RuneName(configID, entryID)
-    local entryInfo = C_Traits.GetEntryInfo(configID, entryID)
-    local defInfo = entryInfo and entryInfo.definitionID
-        and C_Traits.GetDefinitionInfo(entryInfo.definitionID)
-    if not defInfo then return nil end
-    local spellID = defInfo.spellID or defInfo.overriddenSpellID
-    return (spellID and C_Spell.GetSpellLink(spellID)) or defInfo.overrideName
-end
-
-local function HasEntry(nodeInfo, entryID)
-    for _, id in ipairs(nodeInfo.entryIDs) do
-        if id == entryID then return true end
-    end
-    return false
-end
-
 local function Restore(specID)
     local configID = C_Traits.GetConfigIDByTreeID(TREE_ID)
     if not configID then return end
@@ -77,10 +62,10 @@ local function Restore(specID)
         local nodeInfo = C_Traits.GetNodeInfo(configID, nodeID)
         if nodeInfo and nodeInfo.ID == nodeID
             and (not nodeInfo.activeEntry or nodeInfo.activeEntry.entryID ~= entryID)
-            and HasEntry(nodeInfo, entryID)
+            and TraitUtils.HasEntry(nodeInfo, entryID)
             and C_Traits.SetSelection(configID, nodeID, entryID)
         then
-            table.insert(restoredNames, RuneName(configID, entryID) or S.unknownRune)
+            table.insert(restoredNames, TraitUtils.EntryName(configID, entryID) or S.unknownRune)
         end
     end
     if #restoredNames == 0 then

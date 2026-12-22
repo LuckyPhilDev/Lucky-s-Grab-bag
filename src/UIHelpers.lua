@@ -128,3 +128,118 @@ function LuckyGrabbag.EnableGroupDrag(container, anchorFrame, dbKey, defaultX, d
 
     Restore()
 end
+
+--- Remembers where on screen the player left a frame, under dbKey.
+function LuckyGrabbag.SavePosition(frame, dbKey)
+    local point, _, relPoint, x, y = frame:GetPoint()
+    LuckyGrabbag.db[dbKey] = { point = point, relPoint = relPoint, x = x, y = y }
+end
+
+--- Puts a frame where the player left it, or at the given spot the first time.
+function LuckyGrabbag.RestorePosition(frame, dbKey, point, x, y)
+    local pos = LuckyGrabbag.db[dbKey]
+    if pos then
+        frame:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
+    else
+        frame:SetPoint(point, UIParent, point, x, y)
+    end
+end
+
+--- Lets a right-drag on handle (the frame itself, or a button on it) move the
+--- frame around the screen, and remembers where it was dropped.
+function LuckyGrabbag.EnableScreenDrag(handle, frame, dbKey)
+    frame:SetMovable(true)
+    frame:SetClampedToScreen(true)
+    handle:RegisterForDrag("RightButton")
+    local moving = false
+    handle:SetScript("OnDragStart", function()
+        -- A frame holding secure buttons cannot be moved in combat.
+        if frame:IsProtected() and InCombatLockdown() then return end
+        frame:StartMoving()
+        moving = true
+    end)
+    handle:SetScript("OnDragStop", function()
+        if not moving then return end
+        moving = false
+        frame:StopMovingOrSizing()
+        LuckyGrabbag.SavePosition(frame, dbKey)
+    end)
+end
+
+--- The small dark gold-edged panel that floats over the game, with a title and
+--- a close button. opts: name, title, padding, dbKey, point, x, y (where it
+--- starts out) and onClose.
+function LuckyGrabbag.CreateOverlayPanel(opts)
+    local C = LuckyUI.C
+    local f = CreateFrame("Frame", opts.name, UIParent, "BackdropTemplate")
+    LuckyGrabbag.RestorePosition(f, opts.dbKey, opts.point, opts.x, opts.y)
+    f:SetBackdrop({
+        bgFile   = "Interface\\Tooltips\\UI-Tooltip-Background",
+        edgeFile = "Interface\\Buttons\\WHITE8X8",
+        edgeSize = 1,
+        insets   = { left = 1, right = 1, top = 1, bottom = 1 },
+    })
+    f:SetBackdropColor(C.bgDark[1], C.bgDark[2], C.bgDark[3], 0.92)
+    f:SetBackdropBorderColor(C.goldAccent[1], C.goldAccent[2], C.goldAccent[3], 1)
+    f:EnableMouse(true)
+    LuckyGrabbag.EnableScreenDrag(f, f, opts.dbKey)
+    f:SetFrameStrata("LOW")
+    f:Hide()
+
+    local title = f:CreateFontString(nil, "OVERLAY")
+    title:SetFont(LuckyUI.TITLE_FONT, 11, "")
+    title:SetPoint("TOPLEFT", opts.padding, -opts.padding)
+    title:SetTextColor(C.goldPrimary[1], C.goldPrimary[2], C.goldPrimary[3])
+    title:SetText(opts.title)
+
+    local close = CreateFrame("Button", nil, f)
+    close:SetSize(16, 16)
+    close:SetPoint("TOPRIGHT", -4, -4)
+    local highlight = close:CreateTexture(nil, "HIGHLIGHT")
+    highlight:SetAllPoints()
+    highlight:SetColorTexture(C.highlight[1], C.highlight[2], C.highlight[3], C.highlight[4])
+    local label = close:CreateFontString(nil, "OVERLAY")
+    label:SetFont(LuckyUI.BODY_FONT, 13, "")
+    label:SetAllPoints()
+    label:SetJustifyH("CENTER")
+    label:SetTextColor(C.textMuted[1], C.textMuted[2], C.textMuted[3])
+    label:SetText("x")
+    close:SetScript("OnClick", opts.onClose)
+    close:SetScript("OnEnter", function()
+        label:SetTextColor(C.textLight[1], C.textLight[2], C.textLight[3])
+    end)
+    close:SetScript("OnLeave", function()
+        label:SetTextColor(C.textMuted[1], C.textMuted[2], C.textMuted[3])
+    end)
+    return f
+end
+
+--- Fills a LuckyUI window under its title bar: a body frame with a two-line
+--- description at the top, and optionally a subtitle in the title bar. Returns
+--- the body and the description, which the rest of the window hangs from.
+function LuckyGrabbag.CreateWindowBody(window, titleBar, description, subtitle)
+    local C = LuckyUI.C
+    if subtitle then
+        local text = titleBar:CreateFontString(nil, "OVERLAY")
+        text:SetFont(LuckyUI.BODY_FONT, 11, "")
+        text:SetPoint("RIGHT", -36, 0)
+        text:SetText(subtitle)
+        text:SetTextColor(C.textMuted[1], C.textMuted[2], C.textMuted[3])
+    end
+
+    local body = CreateFrame("Frame", nil, window)
+    body:SetPoint("TOPLEFT", titleBar, "BOTTOMLEFT", 0, 0)
+    body:SetPoint("BOTTOMRIGHT", 0, 0)
+
+    local desc = body:CreateFontString(nil, "OVERLAY")
+    desc:SetFont(LuckyUI.BODY_FONT, 12, "")
+    desc:SetTextColor(C.textLight[1], C.textLight[2], C.textLight[3])
+    desc:SetSpacing(3)
+    desc:SetPoint("TOPLEFT", 14, -14)
+    desc:SetPoint("TOPRIGHT", -14, -14)
+    desc:SetJustifyH("LEFT")
+    desc:SetWordWrap(true)
+    desc:SetHeight(34)
+    desc:SetText(description)
+    return body, desc
+end

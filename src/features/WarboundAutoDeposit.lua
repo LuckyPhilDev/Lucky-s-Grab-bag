@@ -165,25 +165,10 @@ local function BuildPopup()
     local f, titleBar = LuckyUI.CreateWindow("LuckyGrabbagWarboundWhitelistPopup", 540, 480, S.whitelistTitle,
         { db = db, key = "warboundWhitelistPopupPos" })
 
-    -- Content body
-    local body = CreateFrame("Frame", nil, f)
-    body:SetPoint("TOPLEFT", titleBar, "BOTTOMLEFT", 0, 0)
-    body:SetPoint("BOTTOMRIGHT", 0, 0)
+    local body, desc = LuckyGrabbag.CreateWindowBody(f, titleBar, S.whitelistHint)
     body:EnableMouse(true)
     body:SetScript("OnReceiveDrag", HandleItemDrop)
     body:SetScript("OnMouseDown", HandleItemDrop)
-
-    -- Description
-    local desc = body:CreateFontString(nil, "OVERLAY")
-    desc:SetFont(FONT, 12, "")
-    desc:SetTextColor(C.textLight[1], C.textLight[2], C.textLight[3])
-    desc:SetSpacing(3)
-    desc:SetPoint("TOPLEFT", 14, -14)
-    desc:SetPoint("TOPRIGHT", -14, -14)
-    desc:SetJustifyH("LEFT")
-    desc:SetText(S.whitelistHint)
-    desc:SetWordWrap(true)
-    desc:SetHeight(34)
 
     -- Input row for adding items
     local inputRow = CreateFrame("Frame", nil, body)

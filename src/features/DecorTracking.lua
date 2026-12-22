@@ -239,26 +239,7 @@ local function BuildWindow()
     local f, titleBar = LuckyUI.CreateWindow("LuckyGrabbagDecorListWindow", 460, 440, S().listTitle,
         { db = db, key = "decorListPos" })
 
-    local subtitle = titleBar:CreateFontString(nil, "OVERLAY")
-    subtitle:SetFont(FONT, 11, "")
-    subtitle:SetPoint("RIGHT", -36, 0)
-    subtitle:SetText(S().listSubtitle)
-    subtitle:SetTextColor(C.textMuted[1], C.textMuted[2], C.textMuted[3])
-
-    local body = CreateFrame("Frame", nil, f)
-    body:SetPoint("TOPLEFT", titleBar, "BOTTOMLEFT", 0, 0)
-    body:SetPoint("BOTTOMRIGHT", 0, 0)
-
-    local desc = body:CreateFontString(nil, "OVERLAY")
-    desc:SetFont(FONT, 12, "")
-    desc:SetTextColor(C.textLight[1], C.textLight[2], C.textLight[3])
-    desc:SetSpacing(3)
-    desc:SetPoint("TOPLEFT", 14, -14)
-    desc:SetPoint("TOPRIGHT", -14, -14)
-    desc:SetJustifyH("LEFT")
-    desc:SetWordWrap(true)
-    desc:SetHeight(32)
-    desc:SetText(S().listDescription)
+    local body, desc = LuckyGrabbag.CreateWindowBody(f, titleBar, S().listDescription, S().listSubtitle)
 
     local headerRow = CreateFrame("Frame", nil, body)
     headerRow:SetHeight(22)

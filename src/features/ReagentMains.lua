@@ -94,28 +94,8 @@ local function BuildPopup()
     local f, titleBar = LuckyUI.CreateWindow("LuckyGrabbagReagentMainsPopup", 540, 480,
         LuckyGrabbag.Strings.reagentMains.title, { db = db, key = "reagentMainsPopupPos" })
 
-    local subtitle = titleBar:CreateFontString(nil, "OVERLAY")
-    subtitle:SetFont(FONT, 11, "")
-    subtitle:SetPoint("RIGHT", -36, 0)
-    subtitle:SetText(LuckyGrabbag.Strings.reagentMains.subtitle)
-    subtitle:SetTextColor(C.textMuted[1], C.textMuted[2], C.textMuted[3])
-
-    -- Content body inset
-    local body = CreateFrame("Frame", nil, f)
-    body:SetPoint("TOPLEFT", titleBar, "BOTTOMLEFT", 0, 0)
-    body:SetPoint("BOTTOMRIGHT", 0, 0)
-
-    -- Description
-    local desc = body:CreateFontString(nil, "OVERLAY")
-    desc:SetFont(FONT, 12, "")
-    desc:SetTextColor(C.textLight[1], C.textLight[2], C.textLight[3])
-    desc:SetSpacing(3)
-    desc:SetPoint("TOPLEFT", 14, -14)
-    desc:SetPoint("TOPRIGHT", -14, -14)
-    desc:SetJustifyH("LEFT")
-    desc:SetText(LuckyGrabbag.Strings.reagentMains.description)
-    desc:SetWordWrap(true)
-    desc:SetHeight(34)
+    local body, desc = LuckyGrabbag.CreateWindowBody(f, titleBar,
+        LuckyGrabbag.Strings.reagentMains.description, LuckyGrabbag.Strings.reagentMains.subtitle)
 
     -- Detect button
     local detectBtn = LuckyUI.CreateButton(body, LuckyGrabbag.Strings.reagentMains.detectButton, 150, 22)

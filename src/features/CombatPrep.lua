@@ -113,29 +113,13 @@ local function IconPath(name)
     return "Interface\\AddOns\\Luckys_Grab_Bag\\media\\icons\\" .. name .. ".tga"
 end
 
-local function SavePosition()
-    if not prepFrame then return end
-    local point, _, relPoint, x, y = prepFrame:GetPoint()
-    db.combatPrepPos = { point = point, relPoint = relPoint, x = x, y = y }
-    DevLog("Saved position: " .. point .. " " .. relPoint .. " " .. math.floor(x) .. "," .. math.floor(y))
-end
-
 local function StartMove()
     if not db.combatPrepLocked then prepFrame:StartMoving() end
 end
 
 local function StopMove()
     prepFrame:StopMovingOrSizing()
-    SavePosition()
-end
-
-local function RestorePosition(f)
-    local pos = db.combatPrepPos
-    if pos then
-        f:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
-    else
-        f:SetPoint("TOP", UIParent, "TOP", 0, -300)
-    end
+    LuckyGrabbag.SavePosition(prepFrame, "combatPrepPos")
 end
 
 local function PaintTile(tile)
@@ -313,7 +297,7 @@ local function CreatePrepFrame()
     local S = LuckyGrabbag.Strings.combatPrep
 
     local f = CreateFrame("Frame", "LuckyGrabbagCombatPrepFrame", UIParent)
-    RestorePosition(f)
+    LuckyGrabbag.RestorePosition(f, "combatPrepPos", "TOP", 0, -300)
     Rich.FillBg(f, Faded(R.bg, 0.94))
     for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
         Rich.EdgeRule(f, side, FRAME_EDGE)

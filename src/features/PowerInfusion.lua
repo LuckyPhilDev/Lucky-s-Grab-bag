@@ -354,21 +354,6 @@ local function SetTarget(candidate)
     Refresh()
 end
 
-local function SavePosition()
-    if not pickerFrame then return end
-    local point, _, relPoint, x, y = pickerFrame:GetPoint()
-    db.piPickerPos = { point = point, relPoint = relPoint, x = x, y = y }
-end
-
-local function RestorePosition(f)
-    local pos = db.piPickerPos
-    if pos then
-        f:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
-    else
-        f:SetPoint("CENTER", UIParent, "CENTER", 260, 0)
-    end
-end
-
 local function AcquireRow(i)
     if rowPool[i] then return rowPool[i] end
 
@@ -533,59 +518,19 @@ end
 local function CreatePicker()
     if pickerFrame then return end
 
-    local f = CreateFrame("Frame", "LuckyGrabbagPIPickerFrame", UIParent, "BackdropTemplate")
-    f:SetSize(PAD * 2 + ROW_WIDTH, 100)
-    RestorePosition(f)
-    f:SetBackdrop({
-        bgFile   = "Interface\\Tooltips\\UI-Tooltip-Background",
-        edgeFile = "Interface\\Buttons\\WHITE8X8",
-        edgeSize = 1,
-        insets   = { left = 1, right = 1, top = 1, bottom = 1 },
-    })
-    f:SetBackdropColor(C.bgDark[1], C.bgDark[2], C.bgDark[3], 0.92)
-    f:SetBackdropBorderColor(C.goldAccent[1], C.goldAccent[2], C.goldAccent[3], 1)
-    f:SetMovable(true)
-    f:EnableMouse(true)
-    f:RegisterForDrag("RightButton")
-    f:SetScript("OnDragStart", f.StartMoving)
-    f:SetScript("OnDragStop", function(self)
-        self:StopMovingOrSizing()
-        SavePosition()
-    end)
-    f:SetClampedToScreen(true)
-    f:SetFrameStrata("LOW")
-    f:Hide()
-
     local S = LuckyGrabbag.Strings.powerInfusion
-
-    local title = f:CreateFontString(nil, "OVERLAY")
-    title:SetFont(LuckyUI.TITLE_FONT, 11, "")
-    title:SetPoint("TOPLEFT", PAD, -PAD)
-    title:SetTextColor(C.goldPrimary[1], C.goldPrimary[2], C.goldPrimary[3])
-    title:SetText(S.title)
-
-    local closeBtn = CreateFrame("Button", nil, f)
-    closeBtn:SetSize(16, 16)
-    closeBtn:SetPoint("TOPRIGHT", -4, -4)
-    local closeBtnHl = closeBtn:CreateTexture(nil, "HIGHLIGHT")
-    closeBtnHl:SetAllPoints()
-    closeBtnHl:SetColorTexture(C.highlight[1], C.highlight[2], C.highlight[3], C.highlight[4])
-    local closeBtnText = closeBtn:CreateFontString(nil, "OVERLAY")
-    closeBtnText:SetFont(LuckyUI.BODY_FONT, 13, "")
-    closeBtnText:SetAllPoints()
-    closeBtnText:SetJustifyH("CENTER")
-    closeBtnText:SetTextColor(C.textMuted[1], C.textMuted[2], C.textMuted[3])
-    closeBtnText:SetText("x")
-    closeBtn:SetScript("OnClick", function()
-        dismissed = true
-        pickerFrame:Hide()
-    end)
-    closeBtn:SetScript("OnEnter", function()
-        closeBtnText:SetTextColor(C.textLight[1], C.textLight[2], C.textLight[3])
-    end)
-    closeBtn:SetScript("OnLeave", function()
-        closeBtnText:SetTextColor(C.textMuted[1], C.textMuted[2], C.textMuted[3])
-    end)
+    local f = LuckyGrabbag.CreateOverlayPanel({
+        name    = "LuckyGrabbagPIPickerFrame",
+        title   = S.title,
+        padding = PAD,
+        dbKey   = "piPickerPos",
+        point   = "CENTER", x = 260, y = 0,
+        onClose = function()
+            dismissed = true
+            pickerFrame:Hide()
+        end,
+    })
+    f:SetSize(PAD * 2 + ROW_WIDTH, 100)
 
     -- Expand/collapse the columns past the first. Positioned and shown by
     -- Refresh, which only reveals it when the roster overflows one column.

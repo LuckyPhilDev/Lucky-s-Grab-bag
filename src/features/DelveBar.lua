@@ -7,36 +7,20 @@ local SPACING = 4
 local bar
 local buttons = {}
 
-local function SavePosition()
-    local point, _, relPoint, x, y = bar:GetPoint()
-    LuckyGrabbag.db.delveBarPos = { point = point, relPoint = relPoint, x = x, y = y }
-end
-
 local function GetBar()
     if bar then return bar end
     bar = CreateFrame("Frame", "LGB_DelveBar", UIParent)
     bar:SetSize(BUTTON_SIZE, BUTTON_SIZE)
     bar:SetFrameStrata("HIGH")
-    bar:SetMovable(true)
-    bar:SetClampedToScreen(true)
     -- Falls back to where the lone map button used to sit.
-    local pos = LuckyGrabbag.db.delveBarPos or LuckyGrabbag.db.delveMapPos
-    if pos then
-        bar:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
-    else
-        bar:SetPoint("CENTER", UIParent, "CENTER", 0, 200)
-    end
+    local key = LuckyGrabbag.db.delveBarPos and "delveBarPos" or "delveMapPos"
+    LuckyGrabbag.RestorePosition(bar, key, "CENTER", 0, 200)
     return bar
 end
 
 function LuckyGrabbag.DelveBar:Add(btn)
     btn:SetParent(GetBar())
-    btn:RegisterForDrag("RightButton")
-    btn:SetScript("OnDragStart", function() bar:StartMoving() end)
-    btn:SetScript("OnDragStop", function()
-        bar:StopMovingOrSizing()
-        SavePosition()
-    end)
+    LuckyGrabbag.EnableScreenDrag(btn, bar, "delveBarPos")
     btn:Hide()
     buttons[#buttons + 1] = btn
 end

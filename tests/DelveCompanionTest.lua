@@ -84,6 +84,7 @@ LuckyStrings = { New = function(_, tbl) return tbl end }
 LuckyGrabbag = { Logger = function() return function() end end }
 dofile("src/Strings.lua")
 LuckyGrabbag.PREFIX = LuckyGrabbag.Strings.addon.prefix
+dofile("src/TraitUtils.lua")
 dofile("src/features/DelveCompanion.lua")
 
 local DelveCompanion = LuckyGrabbag.DelveCompanion

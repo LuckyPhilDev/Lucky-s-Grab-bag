@@ -28,6 +28,7 @@ LuckyGrabbag = {
     PREFIX = "", Logger = function() return function() end end,
     Strings = { omniumFolio = { restored = "%s %s", unknownRune = "rune" } },
 }
+dofile("src/TraitUtils.lua")
 dofile("src/features/OmniumFolio.lua")
 
 local realPrint = print

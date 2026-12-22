@@ -35,6 +35,8 @@ LuckySettings = { Rich = {
     FillBg = Stub, EdgeRule = Stub,
 } }
 LuckyGrabbag = {
+    SavePosition = function() end,
+    RestorePosition = function() end,
     Logger = function() return function() end end,
     GroupInstanceType = function() return "party" end,
     Strings = { combatPrep = setmetatable({ pingTargets = {}, cancelCaption = "Stop" },

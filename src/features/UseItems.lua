@@ -164,12 +164,6 @@ local function ScanBags()
     return items
 end
 
-local function SavePosition()
-    if not containerFrame then return end
-    local point, _, relPoint, x, y = containerFrame:GetPoint()
-    db.useItemsPos = { point = point, relPoint = relPoint, x = x, y = y }
-end
-
 local function CornerOnScreen(f, corner)
     local left, bottom, width, height = f:GetRect()
     if not left then return nil end
@@ -198,7 +192,7 @@ local function ApplyLayout(shown)
         local scale = containerFrame:GetEffectiveScale()
         containerFrame:ClearAllPoints()
         containerFrame:SetPoint(grow.corner, UIParent, "BOTTOMLEFT", screenX / scale, screenY / scale)
-        SavePosition()
+        LuckyGrabbag.SavePosition(containerFrame, "useItemsPos")
     end
 
     local signX = grow.corner:find("RIGHT") and -1 or 1
@@ -213,22 +207,12 @@ local function ApplyLayout(shown)
     end
 end
 
-local function RestorePosition(f)
-    local pos = db.useItemsPos
-    if pos then
-        f:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
-        DevLog("Restored position: " .. pos.point .. " " .. pos.relPoint .. " " .. math.floor(pos.x) .. "," .. math.floor(pos.y))
-    else
-        f:SetPoint("TOP", UIParent, "TOP", 0, -200)
-    end
-end
-
 local function CreateContainer()
     local f = CreateFrame("Frame", "LuckyGrabbagUseItemsFrame", UIParent, "BackdropTemplate")
     f:SetSize(100, BUTTON_SIZE + 16)
     -- The saved offsets are in the frame's scaled coordinates, so scale must be set before restoring.
     f:SetScale(db.useItemsScale / 100)
-    RestorePosition(f)
+    LuckyGrabbag.RestorePosition(f, "useItemsPos", "TOP", 0, -200)
     f:SetBackdrop({
         bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
@@ -237,15 +221,8 @@ local function CreateContainer()
     })
     f:SetBackdropColor(0.1, 0.07, 0.04, 0.9)
     f:SetBackdropBorderColor(0.79, 0.66, 0.3, 1)
-    f:SetMovable(true)
     f:EnableMouse(true)
-    f:RegisterForDrag("RightButton")
-    f:SetScript("OnDragStart", f.StartMoving)
-    f:SetScript("OnDragStop", function(self)
-        self:StopMovingOrSizing()
-        SavePosition()
-    end)
-    f:SetClampedToScreen(true)
+    LuckyGrabbag.EnableScreenDrag(f, f, "useItemsPos")
     f:SetFrameStrata("HIGH")
     f:Hide()
     return f
@@ -279,12 +256,7 @@ local function GetOrCreateButton(index)
     countText:SetDrawLayer("OVERLAY", 7)
     btn.count = countText
 
-    btn:RegisterForDrag("RightButton")
-    btn:SetScript("OnDragStart", function() containerFrame:StartMoving() end)
-    btn:SetScript("OnDragStop", function()
-        containerFrame:StopMovingOrSizing()
-        SavePosition()
-    end)
+    LuckyGrabbag.EnableScreenDrag(btn, containerFrame, "useItemsPos")
 
     btn:SetScript("OnEnter", function(self)
         if self.itemID then

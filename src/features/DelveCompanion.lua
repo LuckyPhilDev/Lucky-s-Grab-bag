@@ -18,6 +18,7 @@ local blockedByCombat = false
 local lastSpecID
 
 local DevLog = LuckyGrabbag.Logger("DelveCompanion")
+local TraitUtils = LuckyGrabbag.TraitUtils
 
 local function SelectionNodeIDs()
     local ids = {}
@@ -43,22 +44,6 @@ local function Context()
     local configID = C_Traits.GetConfigIDByTreeID(treeID)
     if not configID then return end
     return configID, treeID .. ":" .. specID, specID
-end
-
-local function ChoiceName(configID, entryID)
-    local entryInfo = C_Traits.GetEntryInfo(configID, entryID)
-    local defInfo = entryInfo and entryInfo.definitionID
-        and C_Traits.GetDefinitionInfo(entryInfo.definitionID)
-    if not defInfo then return nil end
-    local spellID = defInfo.spellID or defInfo.overriddenSpellID
-    return (spellID and C_Spell.GetSpellLink(spellID)) or defInfo.overrideName
-end
-
-local function HasEntry(nodeInfo, entryID)
-    for _, id in ipairs(nodeInfo.entryIDs) do
-        if id == entryID then return true end
-    end
-    return false
 end
 
 function DelveCompanion.Snapshot()
@@ -98,10 +83,10 @@ function DelveCompanion.Restore(replaceFilledSlots)
         local mayWrite = not activeEntry
             or (replaceFilledSlots and activeEntry.entryID ~= entryID)
         if nodeInfo and nodeInfo.ID == nodeID and mayWrite
-            and HasEntry(nodeInfo, entryID)
+            and TraitUtils.HasEntry(nodeInfo, entryID)
             and C_Traits.SetSelection(configID, nodeID, entryID)
         then
-            table.insert(restored, ChoiceName(configID, entryID) or S.unknownChoice)
+            table.insert(restored, TraitUtils.EntryName(configID, entryID) or S.unknownChoice)
         end
     end
     if #restored == 0 then

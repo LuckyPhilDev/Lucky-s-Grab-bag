@@ -96,11 +96,6 @@ local function ReadConduits()
     return result
 end
 
-local function SavePosition()
-    local point, _, relPoint, x, y = panel:GetPoint()
-    db.delveBoonsPos = { point = point, relPoint = relPoint, x = x, y = y }
-end
-
 local function OpenSettings()
     LuckyGrabbag.Settings:OpenTo(LuckyGrabbag.Settings.delvesGroup, LuckyGrabbag.Strings.settings.delveBoons.label)
 end
@@ -110,28 +105,6 @@ local function TurnOff()
     panel:Hide()
     local link = "|cff71d5ff|H" .. SETTINGS_LINK .. "|h[" .. S().settingsLink .. "]|h|r"
     print(LuckyGrabbag.PREFIX .. " " .. string.format(S().turnedOff, link))
-end
-
-local function CreateCloseButton(f)
-    local btn = CreateFrame("Button", nil, f)
-    btn:SetSize(16, 16)
-    btn:SetPoint("TOPRIGHT", -4, -4)
-    local hl = btn:CreateTexture(nil, "HIGHLIGHT")
-    hl:SetAllPoints()
-    hl:SetColorTexture(C.highlight[1], C.highlight[2], C.highlight[3], C.highlight[4])
-    local label = btn:CreateFontString(nil, "OVERLAY")
-    label:SetFont(LuckyUI.BODY_FONT, 13, "")
-    label:SetAllPoints()
-    label:SetJustifyH("CENTER")
-    label:SetTextColor(C.textMuted[1], C.textMuted[2], C.textMuted[3])
-    label:SetText("x")
-    btn:SetScript("OnClick", TurnOff)
-    btn:SetScript("OnEnter", function()
-        label:SetTextColor(C.textLight[1], C.textLight[2], C.textLight[3])
-    end)
-    btn:SetScript("OnLeave", function()
-        label:SetTextColor(C.textMuted[1], C.textMuted[2], C.textMuted[3])
-    end)
 end
 
 local function CreateShimmerHalf(shimmer, point, fromColor, toColor)
@@ -267,44 +240,16 @@ local function OnTimerTick(self, elapsed)
 end
 
 local function CreatePanel()
-    local f = CreateFrame("Frame", "LuckyGrabbagDelveBoonsFrame", UIParent, "BackdropTemplate")
-    f:SetWidth(WIDTH)
-    local pos = db.delveBoonsPos
-    if pos then
-        f:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
-    else
-        f:SetPoint("RIGHT", UIParent, "RIGHT", -260, 100)
-    end
-    f:SetBackdrop({
-        bgFile   = "Interface\\Tooltips\\UI-Tooltip-Background",
-        edgeFile = "Interface\\Buttons\\WHITE8X8",
-        edgeSize = 1,
-        insets   = { left = 1, right = 1, top = 1, bottom = 1 },
+    panel = LuckyGrabbag.CreateOverlayPanel({
+        name    = "LuckyGrabbagDelveBoonsFrame",
+        title   = S().title,
+        padding = PAD,
+        dbKey   = "delveBoonsPos",
+        point   = "RIGHT", x = -260, y = 100,
+        onClose = TurnOff,
     })
-    f:SetBackdropColor(C.bgDark[1], C.bgDark[2], C.bgDark[3], 0.92)
-    f:SetBackdropBorderColor(C.goldAccent[1], C.goldAccent[2], C.goldAccent[3], 1)
-    f:SetMovable(true)
-    f:EnableMouse(true)
-    f:RegisterForDrag("RightButton")
-    f:SetScript("OnDragStart", f.StartMoving)
-    f:SetScript("OnDragStop", function(self)
-        self:StopMovingOrSizing()
-        SavePosition()
-    end)
-    f:SetScript("OnUpdate", OnTimerTick)
-    f:SetClampedToScreen(true)
-    f:SetFrameStrata("LOW")
-    f:Hide()
-
-    local title = f:CreateFontString(nil, "OVERLAY")
-    title:SetFont(LuckyUI.TITLE_FONT, 11, "")
-    title:SetPoint("TOPLEFT", PAD, -PAD)
-    title:SetTextColor(C.goldPrimary[1], C.goldPrimary[2], C.goldPrimary[3])
-    title:SetText(S().title)
-
-    CreateCloseButton(f)
-
-    panel = f
+    panel:SetWidth(WIDTH)
+    panel:SetScript("OnUpdate", OnTimerTick)
 end
 
 -- Aura data is secret in combat, so the panel keeps the last reading, dimmed, until combat ends.

@@ -25,6 +25,7 @@
 - **Raid performance** Mass disenchant and the rotation glow no longer react to other players' casts and specialization changes.
 - **Power Infusion picker** Hovering a player now shows their specialization.
 - **Blizzard's old functions** No longer relies on game functions Blizzard has retired, so the ready check button, treatise reminders and alt-click spells work for players who have the old-addon fallbacks switched off, and will keep working when Blizzard removes them.
+- **Dragging in combat** Trying to drag the use items or delve buttons during combat now does nothing instead of raising a blocked action error.
 
 ## [1.44.2] - 2026-12-04
 

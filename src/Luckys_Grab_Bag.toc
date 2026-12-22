@@ -28,6 +28,7 @@ features/Treatise.lua
 features/CookingData.lua
 features/Cooking.lua
 AutoDepositUtils.lua
+TraitUtils.lua
 features/ReagentMainsData.lua
 features/ReagentMains.lua
 features/WarboundAutoDeposit.lua
