@@ -59,7 +59,11 @@ CreateFrame = function()
     local frame = setmetatable({ events = {} }, Frame)
     function frame:RegisterEvent(event)
         self.events[event] = true
-        if event == "UNIT_SPELLCAST_SUCCEEDED" then eventFrame = self end
+    end
+    function frame:RegisterUnitEvent(event, unit)
+        assert(unit == "player", "only the player's own casts matter")
+        self.events[event] = true
+        eventFrame = self
     end
     function frame:SetScript(script, callback) self[script] = callback end
     return frame

@@ -24,6 +24,7 @@ local DELVE_WIDGET_IDS = { 6183, 6184, 6185 }
 local db
 local mapButton, fluteButton, flareButton
 local reachedRespawnPoint = false
+local flareTimer
 
 local DevLog = LuckyGrabbag.Logger("DelveMap")
 
@@ -124,7 +125,9 @@ local function IsFlareGunUsable()
     if UnitLevel("player") < GetMaxLevelForPlayerExpansion() then return false end
     local start, duration = C_Item.GetItemCooldown(FLARE_GUN_TOY_ID)
     if start and start > 0 and duration > 0 then
-        C_Timer.After(start + duration - GetTime() + 0.1, LuckyGrabbag.DelveMap.ApplySetting)
+        -- Every cooldown event lands here, so keep one timer rather than one per event.
+        if flareTimer then flareTimer:Cancel() end
+        flareTimer = C_Timer.NewTimer(start + duration - GetTime() + 0.1, LuckyGrabbag.DelveMap.ApplySetting)
         return false
     end
     return true
@@ -184,6 +187,8 @@ function LuckyGrabbag.DelveMap:Init(database)
             Refresh()
             return
         end
+        -- Fires on every spell cast. Only the flare gun, shown in delves, has a cooldown to follow.
+        if event == "SPELL_UPDATE_COOLDOWN" and not GetDelveInfo() then return end
         if event == "PLAYER_ENTERING_WORLD" then
             reachedRespawnPoint = false
         end

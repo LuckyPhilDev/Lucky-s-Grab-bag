@@ -238,7 +238,7 @@ end
 function LuckyGrabbag.MassDisenchant:Init(database)
     db = database
     eventFrame = CreateFrame("Frame")
-    eventFrame:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
+    eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
     eventFrame:SetScript("OnEvent", function(_, event, unit, _, spellID)
         if event == "UNIT_SPELLCAST_SUCCEEDED" then
             if unit == "player" and spellID == DISENCHANT_SPELL_ID then
