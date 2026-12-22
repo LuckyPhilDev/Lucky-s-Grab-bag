@@ -11,6 +11,7 @@
 - **Kick macro** Works in every game language, not only English.
 - **Use Items bar** No longer causes a blocked action error after reloading the interface in combat.
 - **Mass Delete** After a bag sort, only the stack you picked is deleted. Before, a full stack of the same item could go in its place.
+- **Warband Bank deposits** Moving or sorting items while a deposit is running no longer risks depositing whatever landed in the same bag slot.
 - **Mail Send All** Cancelling and starting again no longer stops the new run early or sends twice, and nothing is attached after the mailbox closes.
 - **Cooking buttons and Mass Disenchant** Both now step aside when a fight starts and come back after it, so closing the window in combat no longer causes a blocked action error.
 - **Omnium Folio runes** Switching specialization no longer risks saving the old specialization's runes over the new one's.

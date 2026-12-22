@@ -113,8 +113,10 @@ function Utils.TryDepositItem(itemID, amountToDeposit, callback, slotFilter)
         C_Timer.After(Utils.pickupDelay, function()
             if not BankIsOpen() then ClearCursor() return end
             ClearCursor()
-            local lockInfo = select(3, C_Container.GetContainerItemInfo(bag, slot))
-            if lockInfo == true then
+            -- A bag sort or the player can change the slot between moves, so
+            -- check it still holds the stack that was picked.
+            local info = C_Container.GetContainerItemInfo(bag, slot)
+            if not info or info.isLocked or info.itemID ~= itemID or info.stackCount ~= stackCount then
                 depositNext(index + 1, remaining)
                 return
             end

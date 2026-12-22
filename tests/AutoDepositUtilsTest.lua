@@ -1,8 +1,9 @@
--- luacheck: globals LuckyGrabbag C_Container C_Bank C_Timer ItemLocation Enum NUM_BAG_SLOTS
+-- luacheck: globals LuckyGrabbag C_Container C_Bank C_Timer ItemLocation Enum NUM_BAG_SLOTS ClearCursor
 
 -- Covers AutoDepositUtils.DepositableOnly: a deposit queue keeps only what the
 -- Warband Bank will take, so a soulbound item is never queued and retried on
--- every bank open.
+-- every bank open. Also that TryDepositItem leaves alone a slot whose contents
+-- changed after it was picked.
 --
 -- Run from the addon root: lua tests/AutoDepositUtilsTest.lua
 
@@ -53,5 +54,28 @@ check(byID[2] and byID[2].amount == 3, "a mixed item is capped at the copies the
 check(byID[3] and byID[3].amount == 4, "a free item keeps its amount")
 check(byID[4] == nil, "an item whose every stack is vetoed by its slot filter is dropped")
 check(queue[1].itemID == 2 and queue[2].itemID == 3, "queue order is kept")
+
+-- Timers run by hand from here, so the bags can change between two moves.
+local pending, pickedUp = {}, {}
+C_Timer.After = function(_, fn) table.insert(pending, fn) end
+C_Bank.CanViewBank = function() return true end
+C_Bank.FetchPurchasedBankTabIDs = function() return {} end
+C_Container.PickupContainerItem = function(_, slot) table.insert(pickedUp, slots[slot].itemID) end
+function ClearCursor() end
+local function Deposit(change)
+    slots = { { itemID = 3, stackCount = 4 }, { itemID = 3, stackCount = 6 } }
+    pickedUp = {}
+    local finished = false
+    Utils.TryDepositItem(3, 10, function() finished = true end)
+    change()
+    while #pending > 0 do table.remove(pending, 1)() end
+    check(finished, "the run reaches its end")
+    return pickedUp
+end
+check(#Deposit(function() end) == 2, "both stacks are deposited")
+local moved = Deposit(function() slots[1] = { itemID = 9, stackCount = 1 } end)
+check(#moved == 1 and moved[1] == 3, "another item in the slot is left in the bags")
+check(#Deposit(function() slots[1].isLocked = true end) == 1, "a locked stack is skipped")
+check(#Deposit(function() slots[1] = nil end) == 1, "an emptied slot is skipped")
 
 print(string.format("%d AutoDepositUtils tests passed", passed))
