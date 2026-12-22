@@ -39,12 +39,10 @@ local function ShoppingListQuantities()
 end
 
 local function MerchantItem(index)
-    local info = C_MerchantFrame and C_MerchantFrame.GetItemInfo and C_MerchantFrame.GetItemInfo(index) ---@diagnostic disable-line: undefined-global
+    local info = C_MerchantFrame.GetItemInfo(index)
     if info then
         return info.name, info.texture, info.stackCount, info.hasExtendedCost, info.price
     end
-    local name, texture, price, quantity, _, _, _, extendedCost = GetMerchantItemInfo(index) ---@diagnostic disable-line: undefined-global
-    return name, texture, quantity, extendedCost, price
 end
 
 local function StacksToCover(needed, link, bundle)

@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Fixed
+- **Power Infusion picker** Hovering a player now shows their specialization.
+- **Blizzard's old functions** No longer relies on game functions Blizzard has retired, so the ready check button, treatise reminders and alt-click spells work for players who have the old-addon fallbacks switched off, and will keep working when Blizzard removes them.
+
 ## [1.44.2] - 2026-12-04
 
 ### Improved

@@ -382,7 +382,7 @@ local function CreatePrepFrame()
         end,
     })
     f.readyCheckBtn:SetScript("OnClick", function()
-        DoReadyCheck()
+        C_PartyInfo.DoReadyCheck()
         DevLog("Ready check initiated")
     end)
 

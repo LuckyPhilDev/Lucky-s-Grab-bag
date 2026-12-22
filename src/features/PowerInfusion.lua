@@ -68,7 +68,7 @@ local function ScheduleUpdate()
 end
 
 local function KnowsPowerInfusion()
-    return IsPlayerSpell(POWER_INFUSION_SPELL_ID)
+    return C_SpellBook.IsSpellKnown(POWER_INFUSION_SPELL_ID)
 end
 
 -- Scenarios cover delves, which are worth a target only when grouped; the
@@ -181,7 +181,7 @@ local function HandleInspectReady(guid)
     if not guid then return end
     local unit = UnitForGuid(guid)
     if unit then
-        local specID = GetInspectSpecialization(unit)
+        local specID = C_SpecializationInfo.GetInspectSpecialization(unit)
         if specID and specID > 0 then specCache[guid] = specID end
     end
     if guid == inspectGuid then
@@ -393,7 +393,8 @@ local function AcquireRow(i)
 
     row:SetScript("OnEnter", function(self)
         local c = self.candidate
-        local _, specName = c and c.specID and GetSpecializationInfoByID(c.specID)
+        if not (c and c.specID) then return end
+        local _, specName = GetSpecializationInfoByID(c.specID)
         if not specName then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(specName, 1, 1, 1)

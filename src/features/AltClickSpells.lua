@@ -1,4 +1,4 @@
--- luacheck: globals GetCVarBool IsPlayerSpell IsAltKeyDown GetBindingKey GetBindingText
+-- luacheck: globals GetCVarBool IsAltKeyDown GetBindingKey GetBindingText
 -- luacheck: globals ClearOverrideBindings SetOverrideBindingClick IsUsingGamepad
 
 LuckyGrabbag = LuckyGrabbag or {}
@@ -106,7 +106,7 @@ local function OnItemTooltip(tooltip, data)
     local bag, slot = owner:GetBagID(), owner:GetID()
     if not bag then return end
     for _, spell in ipairs(SPELLS) do
-        if spell.enabled() and IsPlayerSpell(spell.spellID) and spell.matches(data, bag, slot) then
+        if spell.enabled() and C_SpellBook.IsSpellKnown(spell.spellID) and spell.matches(data, bag, slot) then
             local strings = LuckyGrabbag.Strings.altClickSpells
             local spellName = C_Spell.GetSpellName(spell.spellID)
             local key = CastKey()

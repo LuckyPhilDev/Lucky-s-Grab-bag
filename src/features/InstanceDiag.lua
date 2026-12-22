@@ -46,7 +46,7 @@ local function GatherInfo()
     end
 
     -- CVar written by the difficulty picker; persists across sessions.
-    local delveTierCVar = GetCVarNumber and GetCVarNumber("lastSelectedDelvesTier") or nil
+    local delveTierCVar = tonumber(C_CVar.GetCVar("lastSelectedDelvesTier"))
 
     -- Widget-based tier: reads the scenario header widget, works inside an active delve.
     -- C_GossipInfo.GetActiveDelveGossip was removed in patch 12.0.5.

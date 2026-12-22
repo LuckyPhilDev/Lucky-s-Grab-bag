@@ -172,7 +172,7 @@ end
 -- Individual item models in the set details pane. Stock shift-click there is
 -- a chat link; keep that behavior when a chat edit box is open, track otherwise.
 local function HandleDetailsItem(self)
-    if not self.sourceID or ChatEdit_GetActiveWindow() then return false end
+    if not self.sourceID or ChatFrameUtil.GetActiveWindow() then return false end
     local S = LuckyGrabbag.Strings.transmogSets
     local sourceInfo = C_TransmogCollection.GetSourceInfo(self.sourceID)
     local name = (sourceInfo and sourceInfo.name) or ("appearance " .. self.sourceID)

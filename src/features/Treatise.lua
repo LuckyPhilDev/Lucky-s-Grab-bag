@@ -29,7 +29,7 @@ local function ActiveVariantLineLookup()
 end
 
 local function HasTreatiseProfession(treatise, variantLines)
-    return variantLines[treatise.skillLineVariantID] or IsPlayerSpell(treatise.midnightSpellID)
+    return variantLines[treatise.skillLineVariantID] or C_SpellBook.IsSpellKnown(treatise.midnightSpellID)
 end
 
 -- Returns a map of skillLineID -> profession name for the current character's professions.
