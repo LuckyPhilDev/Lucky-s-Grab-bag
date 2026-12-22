@@ -415,6 +415,24 @@ assert(DeleteBtn().text == LuckyGrabbag.Strings.massDelete.deleteLast,
 bagWindow:Hide()
 assert(not Panel().shown, "closing the bags should still close the list")
 
+-- Stacks of one item share a link, so after a bag sort only the count tells the
+-- picked stack from the one being kept.
+Reset({ [0] = { Item("[Ore]", 200), Item("[Ore]", 3) } })
+StartNativeDelete(0, 2)
+ClickButton(OpenBtn())
+bags[0][1], bags[0][2] = Item("[Ore]", 3), Item("[Ore]", 200)
+ClickButton(DeleteBtn())
+assert(world.deleted == 1 and not bags[0][1], "the picked stack should be deleted where the sort put it")
+assert(bags[0][2] and bags[0][2].count == 200, "the full stack should be left alone")
+
+-- With the picked stack merged away there is nothing safe to delete.
+Reset({ [0] = { Item("[Ore]", 100), Item("[Ore]", 3) } })
+StartNativeDelete(0, 2)
+ClickButton(OpenBtn())
+bags[0][1], bags[0][2] = Item("[Ore]", 103), nil
+ClickButton(DeleteBtn())
+assert(world.deleted == 0, "a merged stack should not be deleted")
+
 -- Switched off, the button leaves the delete popup alone.
 Reset({ [0] = { Item("[Junk A]") } })
 db.massDelete = false

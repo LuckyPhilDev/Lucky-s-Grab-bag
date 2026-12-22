@@ -19,7 +19,7 @@ end
 local function SortBags()
     if not ShouldSort() then return end
 
-    local sort = (C_Container and C_Container.SortBags) or _G.SortBags
+    local sort = C_Container and C_Container.SortBags
     if not sort then
         DevLog("No bag sort API on this client")
         return

@@ -17,6 +17,7 @@ local chefsHatButton
 local chefsHatGlow
 local pierreButton
 local pierreGlow
+local cookingOpen = false
 
 local DevLog = LuckyGrabbag.Logger("Cooking")
 
@@ -40,19 +41,15 @@ local function UpdateChefsHatButton()
     chefsHatBuffActive = active
     if active then
         if chefsHatGlow then chefsHatGlow:Show() end
-        if not InCombatLockdown() then
-            chefsHatButton:SetAttribute("type1", "cancelaura")
-            chefsHatButton:SetAttribute("spell", aura and aura.name)
-            chefsHatButton:SetAttribute("*toy1", nil)
-        end
+        chefsHatButton:SetAttribute("type1", "cancelaura")
+        chefsHatButton:SetAttribute("spell", aura and aura.name)
+        chefsHatButton:SetAttribute("*toy1", nil)
         DevLog("Chef's Hat buff active — button set to cancel")
     else
         if chefsHatGlow then chefsHatGlow:Hide() end
-        if not InCombatLockdown() then
-            chefsHatButton:SetAttribute("type1", "toy")
-            chefsHatButton:SetAttribute("*toy1", CHEFS_HAT_ITEM_ID)
-            chefsHatButton:SetAttribute("spell", nil)
-        end
+        chefsHatButton:SetAttribute("type1", "toy")
+        chefsHatButton:SetAttribute("*toy1", CHEFS_HAT_ITEM_ID)
+        chefsHatButton:SetAttribute("spell", nil)
         DevLog("Chef's Hat buff inactive — button set to use toy")
     end
 end
@@ -186,6 +183,19 @@ local function CreateButtons()
     DevLog("Buttons created")
 end
 
+-- The buttons are secure, so the game blocks showing, hiding or changing them
+-- in combat: they go as a fight starts and come back after it if Cooking is
+-- still open.
+local function UpdateVisibility()
+    if InCombatLockdown() then return end
+    if cookingOpen then
+        CreateButtons()
+        ShowButtons()
+    else
+        HideButtons()
+    end
+end
+
 function LuckyGrabbag.Cooking:Init(database)
     db = database
     DevLog("Init called")
@@ -193,20 +203,23 @@ function LuckyGrabbag.Cooking:Init(database)
     eventFrame = CreateFrame("Frame")
     eventFrame:RegisterEvent("TRADE_SKILL_DATA_SOURCE_CHANGED")
     eventFrame:RegisterEvent("TRADE_SKILL_CLOSE")
+    eventFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
+    eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
     eventFrame:SetScript("OnEvent", function(_, event, ...)
         if event == "TRADE_SKILL_DATA_SOURCE_CHANGED" then
             local info = C_TradeSkillUI.GetBaseProfessionInfo()
             local professionID = info and info.professionID
             DevLog("TRADE_SKILL_DATA_SOURCE_CHANGED professionID=%s (want %d) showCookingButtons=%s",
                 tostring(professionID), COOKING_SKILL_LINE_ID, tostring(db.showCookingButtons))
-            if professionID == COOKING_SKILL_LINE_ID and db.showCookingButtons then
-                CreateButtons()
-                ShowButtons()
-            else
-                HideButtons()
-            end
+            cookingOpen = professionID == COOKING_SKILL_LINE_ID and db.showCookingButtons
+            UpdateVisibility()
         elseif event == "TRADE_SKILL_CLOSE" then
+            cookingOpen = false
+            UpdateVisibility()
+        elseif event == "PLAYER_REGEN_DISABLED" then
             HideButtons()
+        elseif event == "PLAYER_REGEN_ENABLED" then
+            UpdateVisibility()
         elseif event == "UNIT_AURA" then
             UpdateChefsHatButton()
         elseif event == "SPELL_UPDATE_COOLDOWN" then

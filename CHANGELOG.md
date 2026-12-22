@@ -10,6 +10,11 @@
 - **Combat logging** Logging started for you in a raid or key now stops when you leave even if you reloaded the interface inside.
 - **Kick macro** Works in every game language, not only English.
 - **Use Items bar** No longer causes a blocked action error after reloading the interface in combat.
+- **Mass Delete** After a bag sort, only the stack you picked is deleted. Before, a full stack of the same item could go in its place.
+- **Mail Send All** Cancelling and starting again no longer stops the new run early or sends twice, and nothing is attached after the mailbox closes.
+- **Cooking buttons and Mass Disenchant** Both now step aside when a fight starts and come back after it, so closing the window in combat no longer causes a blocked action error.
+- **Omnium Folio runes** Switching specialization no longer risks saving the old specialization's runes over the new one's.
+- **Blueprint names** A name typed after importing the blueprint is now kept.
 - **Delve buttons** Waiting for the flare gun toy to recharge in a delve no longer builds up background work that all runs at once when it is ready.
 - **Raid performance** Mass disenchant and the rotation glow no longer react to other players' casts and specialization changes.
 - **Power Infusion picker** Hovering a player now shows their specialization.

@@ -16,6 +16,7 @@ local CACHE_SETTLE   = 0.3
 local db, runFrame
 local categoryButton, categoryIdentity
 local running, recipient, subject, body, mailsSent
+local runID = 0
 
 local cacheWaitToken = {}
 
@@ -29,6 +30,15 @@ local function AttachmentCount()
         if select(2, GetSendMailItem(i)) then count = count + 1 end
     end
     return count
+end
+
+-- Runs fn only if the run that asked for it is still going, so nothing left
+-- over from a cancelled run can act on the next one or on a closed mailbox.
+local function After(delay, fn)
+    local id = runID
+    C_Timer.After(delay, function()
+        if running and id == runID then fn() end
+    end)
 end
 
 local function Stop(message)
@@ -45,14 +55,14 @@ end
 local function WhenBagCacheUpdates(onUpdated)
     local fired = false
     local function Proceed()
-        if fired or not running then return end
+        if fired then return end
         fired = true
         Syndicator.CallbackRegistry:UnregisterCallback("BagCacheUpdate", cacheWaitToken)
-        C_Timer.After(CACHE_SETTLE, onUpdated)
+        After(CACHE_SETTLE, onUpdated)
     end
 
     Syndicator.CallbackRegistry:RegisterCallback("BagCacheUpdate", Proceed, cacheWaitToken)
-    C_Timer.After(CACHE_TIMEOUT, Proceed)
+    After(CACHE_TIMEOUT, Proceed)
 end
 
 -- Attachments only appear a server round-trip after the item moves, so wait for
@@ -62,7 +72,6 @@ end
 local function WhenAttachmentsSettle(onSettled)
     local lastCount, stableTicks, waited = -1, 0, 0
     local function Poll()
-        if not running then return end
         local count = AttachmentCount()
         if count == lastCount then
             stableTicks = stableTicks + 1
@@ -73,10 +82,10 @@ local function WhenAttachmentsSettle(onSettled)
         if (count > 0 and stableTicks >= SETTLE_STABLE) or waited >= SETTLE_TIMEOUT then
             onSettled(count)
         else
-            C_Timer.After(SETTLE_STEP, Poll)
+            After(SETTLE_STEP, Poll)
         end
     end
-    C_Timer.After(SETTLE_STEP, Poll)
+    After(SETTLE_STEP, Poll)
 end
 
 local function SendCurrentBatch()
@@ -90,8 +99,8 @@ local function SendCurrentBatch()
     -- no MAIL_FAILED, so a silent send has to time out.
     local sentSoFar = mailsSent
     SendMail(recipient, subject, body)
-    C_Timer.After(SEND_TIMEOUT, function()
-        if running and mailsSent == sentSoFar then Stop(S.timedOut) end
+    After(SEND_TIMEOUT, function()
+        if mailsSent == sentSoFar then Stop(S.timedOut) end
     end)
 end
 
@@ -147,7 +156,7 @@ function LuckyGrabbag.MailSendAll:SendAll()
 
     Say(string.format(S.starting, recipient))
 
-    running, mailsSent = true, 0
+    running, mailsSent, runID = true, 0, runID + 1
     runFrame:RegisterEvent("MAIL_SEND_SUCCESS")
     runFrame:RegisterEvent("MAIL_FAILED")
     runFrame:RegisterEvent("MAIL_CLOSED")

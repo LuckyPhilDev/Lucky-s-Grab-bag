@@ -53,12 +53,11 @@ local function IndexOf(bag, slot)
     end
 end
 
-local function FindByLink(link, lockedOnly)
-    if not link then return end
+local function FindSlot(matches)
     for _, bag in ipairs(LuckyGrabbag.GetPlayerBagIDs()) do
         for slot = 1, C_Container.GetContainerNumSlots(bag) or 0 do
             local info = C_Container.GetContainerItemInfo(bag, slot)
-            if info and info.hyperlink == link and (not lockedOnly or info.isLocked) then
+            if info and matches(info) then
                 return bag, slot
             end
         end
@@ -325,10 +324,15 @@ function LuckyGrabbag.MassDelete:DeleteNext()
         PinBottom()
     end
 
-    -- A bag sort can move a queued item between clicks; chase the link before
-    -- trusting the remembered slot.
-    if C_Container.GetContainerItemLink(entry.bag, entry.slot) ~= entry.link then
-        local bag, slot = FindByLink(entry.link)
+    -- A bag sort can move a queued item between clicks, so chase it before
+    -- trusting the remembered slot. The count has to match too: every stack of
+    -- an item shares its link, and only the picked one may go.
+    local function IsQueuedItem(info)
+        return info.hyperlink == entry.link and (info.stackCount or 1) == entry.count
+    end
+    local inSlot = C_Container.GetContainerItemInfo(entry.bag, entry.slot)
+    if not (inSlot and IsQueuedItem(inSlot)) then
+        local bag, slot = FindSlot(IsQueuedItem)
         if not bag then
             table.remove(queue, 1)
             Say(string.format(S().itemMoved, entry.link))
@@ -374,7 +378,7 @@ local function OnOpenClicked()
     local kind, _, cursorLink = GetCursorInfo()
     local bag, slot
     if kind == "item" then
-        bag, slot = FindByLink(cursorLink, true)
+        bag, slot = FindSlot(function(info) return info.isLocked and info.hyperlink == cursorLink end)
     end
     ClearCursor()
     StaticPopup_Hide(StaticPopup1.which)

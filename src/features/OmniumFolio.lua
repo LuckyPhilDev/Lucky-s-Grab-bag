@@ -108,7 +108,9 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1)
         lastSpecID = CurrentSpecID()
         Snapshot()
     elseif event == "TRAIT_CONFIG_UPDATED" then
-        if not restoring and arg1 and arg1 == C_Traits.GetConfigIDByTreeID(TREE_ID) then
+        -- A new spec here means its change event is still to come, and saving
+        -- now would put the old spec's runes in its place.
+        if not restoring and CurrentSpecID() == lastSpecID and arg1 and arg1 == C_Traits.GetConfigIDByTreeID(TREE_ID) then
             Snapshot()
         end
     elseif event == "PLAYER_SPECIALIZATION_CHANGED" then

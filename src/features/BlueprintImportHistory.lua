@@ -24,15 +24,15 @@ end
 local function Remember(code, blueprintType)
     if not db.blueprintImportHistory then return end
 
-    local name
+    -- The same entry is kept, since the name prompt may still be holding it.
+    local entry = { code = code }
     for i = #db.blueprintImportCodes, 1, -1 do
         if db.blueprintImportCodes[i].code == code then
-            name = db.blueprintImportCodes[i].name
-            table.remove(db.blueprintImportCodes, i)
+            entry = table.remove(db.blueprintImportCodes, i)
         end
     end
 
-    local entry = { code = code, blueprintType = blueprintType, name = name }
+    entry.blueprintType = blueprintType
     table.insert(db.blueprintImportCodes, 1, entry)
     for i = #db.blueprintImportCodes, MAX_CODES + 1, -1 do
         table.remove(db.blueprintImportCodes, i)

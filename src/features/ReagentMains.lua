@@ -501,7 +501,7 @@ local function Diagnose(itemIDStr)
     local kept = CharKeeps(set, charKey)
     local setDesc
     if type(set) ~= "table" then
-        setDesc = "(no main set — every char keeps these)"
+        setDesc = "(no main set, every char deposits these)"
     elseif set[Data.ALL_SENTINEL] then
         setDesc = "ALL chars"
     else
@@ -511,9 +511,6 @@ local function Diagnose(itemIDStr)
     end
     print(("  Mains for %s: %s"):format(matchedCat, setDesc))
     print(("  Current char (%s) keeps this category? %s"):format(charKey, ColorYes(kept)))
-    if type(set) ~= "table" then
-        print("  |cffff4040No main configured for this category|r → CharKeeps returns false → would never deposit. Set a main in the popup.")
-    end
 
     -- Inventory
     local total, locs = CountInBags(itemID)
@@ -565,7 +562,7 @@ local function Diagnose(itemIDStr)
     -- Feature toggle
     print(("  Feature enabled (db.reagentMainsEnabled): %s"):format(ColorYes(db.reagentMainsEnabled and true or false)))
     local isExcluded = (db.reagentExcludedAlts or {})[charKey] == true
-    print(("  Character excluded from all deposits: %s"):format(ColorYes(not isExcluded)))
+    print(("  Character takes part in deposits: %s"):format(ColorYes(not isExcluded)))
 
     -- Final verdict
     local expFilter = db.reagentMainsCurrentExpOnly

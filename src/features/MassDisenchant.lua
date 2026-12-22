@@ -174,11 +174,11 @@ local function BuildPanel()
 
     panel:HookScript("OnShow", function()
         eventFrame:RegisterEvent("BAG_UPDATE_DELAYED")
-        eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+        eventFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
     end)
     panel:HookScript("OnHide", function()
         eventFrame:UnregisterEvent("BAG_UPDATE_DELAYED")
-        eventFrame:UnregisterEvent("PLAYER_REGEN_ENABLED")
+        eventFrame:UnregisterEvent("PLAYER_REGEN_DISABLED")
     end)
 end
 
@@ -248,6 +248,17 @@ function LuckyGrabbag.MassDisenchant:Init(database)
                     if panel and panel:IsShown() and not InCombatLockdown() then self:Refresh() end
                 end)
             end
+            return
+        end
+        -- The destroy button is secure, so the window can't be closed in combat:
+        -- it goes as a fight starts and comes back after it.
+        if event == "PLAYER_REGEN_DISABLED" then
+            panel:Hide()
+            eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+            return
+        elseif event == "PLAYER_REGEN_ENABLED" then
+            eventFrame:UnregisterEvent("PLAYER_REGEN_ENABLED")
+            self:Open()
             return
         end
         if panel and panel:IsShown() then

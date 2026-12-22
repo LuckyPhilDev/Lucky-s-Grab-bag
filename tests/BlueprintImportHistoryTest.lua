@@ -201,6 +201,14 @@ assert(db.blueprintImportCodes[2].code == "CODE-B")
 -- A named entry leads with its name in the menu.
 assert(MenuEntries()[1].label:find("Beach House", 1, true), "label missing the saved name")
 
+-- Importing while the name prompt is still open keeps the name typed after it.
+PressNext("CODE-D")
+Import("CODE-D")
+NamePane().editBox:SetText("Garden")
+NamePane().saveButton.scripts.OnClick()
+assert(db.blueprintImportCodes[1].name == "Garden", "name lost when imported before saving it")
+table.remove(db.blueprintImportCodes, 1)
+
 -- Imports arriving without the input tab never open the pane.
 NamePane():Hide()
 Import("LINKED-CODE")

@@ -217,4 +217,40 @@ categoryButton.sourceKey = "trade-goods"
 assert(world.mailsSent == 1, "a recycled button should stop the run, sent " .. world.mailsSent)
 assert(lastPrinted:find("no longer on screen"), "a recycled button should say so, said: " .. tostring(lastPrinted))
 
+-- Cancelling and starting again leaves nothing of the first run behind. SendMail
+-- never answers here, so the first run's timeout is still waiting when it ends.
+local function RunUntil(time)
+    while true do
+        local index
+        for i, timer in ipairs(timers) do
+            if timer.at <= time and (not index or timer.at < timers[index].at) then index = i end
+        end
+        if not index then break end
+        local timer = table.remove(timers, index)
+        now = timer.at
+        timer.fn()
+    end
+    now = time
+end
+local function AltClick()
+    altDown = true
+    hooks.CallMethodOnNearestAncestor(categoryButton, "TransferCategory")
+    altDown = false
+end
+local realSendMail, sends = SendMail, 0
+function SendMail() sends = sends + 1 end
+Reset(12)
+world.attached = 12
+AltClick()
+RunUntil(5)
+assert(sends == 1, "the first run should have sent its mail")
+AltClick()
+AltClick()
+lastPrinted = nil
+RunUntil(12)
+assert(lastPrinted == nil, "the first run's timeout should not end the second, said: " .. tostring(lastPrinted))
+assert(sends == 2, "the second run should send once, sent " .. sends - 1)
+RunTimers()
+SendMail = realSendMail
+
 realPrint("MailSendAll: all checks passed")
