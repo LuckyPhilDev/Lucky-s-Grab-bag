@@ -23,6 +23,12 @@ local function ProcessBuyQueue()
         return
     end
 
+    -- The vendor's filter renumbers its list, so the slot can now hold something else.
+    if GetMerchantItemLink(job.index) ~= job.itemLink then
+        table.remove(buyQueue, 1)
+        return
+    end
+
     local amount = math.min(job.remaining, job.perCall)
     BuyMerchantItem(job.index, amount)
     job.remaining = job.remaining - amount
@@ -48,10 +54,12 @@ end
 
 ---@param index number merchant item index
 ---@param quantity number total items to buy
-function LuckyGrabbag.QueueMerchantPurchase(index, quantity)
+---@param itemLink string|nil what the player chose, when the slot was read earlier than now
+function LuckyGrabbag.QueueMerchantPurchase(index, quantity, itemLink)
     -- The vendor refuses a call for more than this, which can be less than a full stack.
     local perCall = math.max(GetMerchantItemMaxStack(index) or 1, 1)
-    buyQueue[#buyQueue + 1] = { index = index, remaining = quantity, perCall = perCall }
+    buyQueue[#buyQueue + 1] = { index = index, remaining = quantity, perCall = perCall,
+        itemLink = itemLink or GetMerchantItemLink(index) }
     if buyTicker then return end
 
     ProcessBuyQueue() -- the first purchase goes out now, the rest are spaced

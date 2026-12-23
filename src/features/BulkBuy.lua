@@ -132,9 +132,10 @@ local function Purchase(amount)
     frame:Hide()
     DevLog("Buying %d of merchant index %d", amount, order.itemIndex)
     if IsCurrency(order.itemLink) then
-        BuyMerchantItem(order.itemIndex, amount)
+        -- The vendor's filter renumbers its list, so check the slot still sells this.
+        if GetMerchantItemLink(order.itemIndex) == order.itemLink then BuyMerchantItem(order.itemIndex, amount) end
     else
-        LuckyGrabbag.QueueMerchantPurchase(order.itemIndex, amount)
+        LuckyGrabbag.QueueMerchantPurchase(order.itemIndex, amount, order.itemLink)
     end
 end
 

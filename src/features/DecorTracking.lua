@@ -556,6 +556,7 @@ local function NeededPurchases()
                 purchases[#purchases + 1] = {
                     index = index,
                     quantity = quantity,
+                    itemLink = GetMerchantItemLink(index),
                 }
                 -- Price is per stack, and quantity is always whole stacks.
                 goldCost = goldCost + (info.price or 0) * math.floor(quantity / (info.stackCount or 1))
@@ -569,7 +570,7 @@ end
 
 local function RunPurchases(purchases)
     for _, purchase in ipairs(purchases) do
-        LuckyGrabbag.QueueMerchantPurchase(purchase.index, purchase.quantity)
+        LuckyGrabbag.QueueMerchantPurchase(purchase.index, purchase.quantity, purchase.itemLink)
     end
 end
 

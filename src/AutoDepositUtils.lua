@@ -26,6 +26,23 @@ local function BankIsOpen()
     return C_Bank.CanViewBank(Enum.BankType.Account)
 end
 
+-- Counts closings, so a run from before one stops even when the bank is open
+-- again by its next step. Two runs at once would share the cursor.
+local closings = 0
+local events = CreateFrame("Frame")
+events:RegisterEvent("BANKFRAME_CLOSED")
+events:SetScript("OnEvent", function() closings = closings + 1 end)
+
+-- The player can pick up something of their own between two steps of a run.
+local function IsHolding(itemID)
+    local kind, heldID = GetCursorInfo()
+    return kind == "item" and heldID == itemID
+end
+
+local function DropHeld(itemID)
+    if IsHolding(itemID) then ClearCursor() end
+end
+
 
 function Utils.ScanInventory()
     local inventory = {}  -- itemID → total count in player bags
@@ -93,7 +110,7 @@ end
 -- ours left on the cursor.
 local function PlaceCursorInBank(itemID, onDone)
     -- With an empty cursor, the click below would pick up the bank's own item.
-    if GetCursorInfo() ~= "item" then onDone(false) return end
+    if not IsHolding(itemID) then onDone(false) return end
     local bag, slot = Utils.FindStackableBankSlot(itemID)
     if not bag then bag, slot = Utils.FindEmptyBankSlot() end
     if not BankIsOpen() or not bag then
@@ -103,7 +120,7 @@ local function PlaceCursorInBank(itemID, onDone)
     end
     C_Container.PickupContainerItem(bag, slot)
     C_Timer.After(Utils.placeDelay, function()
-        if GetCursorInfo() == "item" then
+        if IsHolding(itemID) then
             bag, slot = Utils.FindEmptyBankSlot()
             if bag then C_Container.PickupContainerItem(bag, slot) else ClearCursor() end
         end
@@ -112,7 +129,7 @@ local function PlaceCursorInBank(itemID, onDone)
 end
 
 function Utils.TryDepositItem(itemID, amountToDeposit, callback, slotFilter)
-    local bagSlots = {}
+    local bagSlots, visit = {}, closings
 
     for _, bag in ipairs(LuckyGrabbag.GetPlayerBagIDs()) do
         for slot = 1, C_Container.GetContainerNumSlots(bag) do
@@ -134,7 +151,7 @@ function Utils.TryDepositItem(itemID, amountToDeposit, callback, slotFilter)
         local toMove = math.min(stackCount, remaining)
 
         C_Timer.After(Utils.pickupDelay, function()
-            if not BankIsOpen() then ClearCursor() return end
+            if visit ~= closings or not BankIsOpen() then return end
             ClearCursor()
             -- A bag sort or the player can change the slot between moves, so
             -- check it still holds the stack that was picked.
@@ -151,6 +168,7 @@ function Utils.TryDepositItem(itemID, amountToDeposit, callback, slotFilter)
                 C_Container.PickupContainerItem(bag, slot)
             end
             C_Timer.After(split and Utils.placeDelay or Utils.depositDelay, function()
+                if visit ~= closings then DropHeld(itemID) return end
                 PlaceCursorInBank(itemID, function(placed)
                     C_Timer.After(Utils.perItemDelay, function()
                         depositNext(index + 1, placed and remaining - toMove or remaining)

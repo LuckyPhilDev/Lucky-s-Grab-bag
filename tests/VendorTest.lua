@@ -193,6 +193,24 @@ Visit({ { id = 9, name = "Mammoth", price = 1 } })
 for _ = 1, 5 do Tick() end
 check(not next(bought), "an order does not carry on at the next vendor")
 
+-- Queue: the vendor's filter renumbers its list while an order is going out.
+Leave()
+Visit({ { id = 1, name = "Chair", price = 1 }, { id = 9, name = "Mammoth", price = 1 } })
+LuckyGrabbag.QueueMerchantPurchase(1, 60)
+table.remove(vendor, 1)
+for _ = 1, 5 do Tick() end
+check(bought[1] == 20, "an order stops when its slot holds something else")
+
+-- The same while the decor question is open.
+Leave()
+Visit({ { id = 1, name = "Chair", price = 10 ^ 9 } })
+BuyAll()
+check(popups.LUCKYGB_DECOR_BUY_ALL, "the question is open")
+vendor[1] = { id = 9, name = "Mammoth", price = 10 ^ 9 }
+Accept("LUCKYGB_DECOR_BUY_ALL")
+for _ = 1, 5 do Tick() end
+check(not next(bought), "saying yes does not buy what has taken the slot since")
+
 -- Bulk buy: the same for its single-item question, and for picking another item with a question open.
 Leave()
 Visit({ { id = 5, name = "Flour", price = 1 }, { id = 6, name = "Gold Bar", price = 1000 } })

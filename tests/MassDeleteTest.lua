@@ -1,7 +1,7 @@
 -- luacheck: globals CreateFrame UIParent UISpecialFrames GameTooltip wipe print LuckyUI
 -- luacheck: globals hooksecurefunc C_Container GetCursorInfo ClearCursor
 -- luacheck: globals DeleteCursorItem StaticPopup1 StaticPopup_Hide LuckySettings
--- luacheck: globals EnumerateFrames issecretvalue
+-- luacheck: globals EnumerateFrames issecretvalue C_Item ItemLocation
 
 -- Covers features/MassDelete.lua: the Mass Delete button rides the game's own
 -- delete popup, bag clicks toggle items in and out of the queue, and the
@@ -173,6 +173,10 @@ C_Container = {
         end
     end,
 }
+
+ItemLocation = { CreateFromBagAndSlot = function(_, bag, slot) return { bag = bag, slot = slot } end }
+-- Two stacks are never the same table, just as they never share a GUID.
+C_Item = { GetItemGUID = function(loc) return tostring(bags[loc.bag][loc.slot]) end }
 
 function GetCursorInfo()
     if not cursor then return end
@@ -361,6 +365,14 @@ assert(DeleteBtn().text == S.deleteLast, "the rest of the queue should survive a
 ClickButton(DeleteBtn())
 assert(world.deleted == 1 and lastPrinted:find("Deleted 1 item"), "the survivor should still delete")
 
+-- A stack just like the picked one is not a stand-in for it.
+Reset({ [0] = { Item("[Junk A]", 5), Item("[Junk A]", 5) } })
+StartNativeDelete(0, 1)
+ClickButton(OpenBtn())
+bags[0][1] = nil -- vendored mid-session
+ClickButton(DeleteBtn())
+assert(world.deleted == 0 and bags[0][2], "the other stack of the same item was never picked")
+
 -- Closing the list abandons the session and clicks stop queueing.
 Reset({ [0] = { Item("[Junk A]"), Item("[Junk B]") } })
 StartNativeDelete(0, 1)
@@ -420,12 +432,12 @@ assert(DeleteBtn().text == LuckyGrabbag.Strings.massDelete.deleteLast,
 bagWindow:Hide()
 assert(not Panel().shown, "closing the bags should still close the list")
 
--- Stacks of one item share a link, so after a bag sort only the count tells the
--- picked stack from the one being kept.
+-- Stacks of one item share a link, so after a bag sort the link alone does not
+-- tell the picked stack from the one being kept.
 Reset({ [0] = { Item("[Ore]", 200), Item("[Ore]", 3) } })
 StartNativeDelete(0, 2)
 ClickButton(OpenBtn())
-bags[0][1], bags[0][2] = Item("[Ore]", 3), Item("[Ore]", 200)
+bags[0][1], bags[0][2] = bags[0][2], bags[0][1]
 ClickButton(DeleteBtn())
 assert(world.deleted == 1 and not bags[0][1], "the picked stack should be deleted where the sort put it")
 assert(bags[0][2] and bags[0][2].count == 200, "the full stack should be left alone")
@@ -434,7 +446,7 @@ assert(bags[0][2] and bags[0][2].count == 200, "the full stack should be left al
 Reset({ [0] = { Item("[Ore]", 100), Item("[Ore]", 3) } })
 StartNativeDelete(0, 2)
 ClickButton(OpenBtn())
-bags[0][1], bags[0][2] = Item("[Ore]", 103), nil
+bags[0][1].count, bags[0][2] = 103, nil
 ClickButton(DeleteBtn())
 assert(world.deleted == 0, "a merged stack should not be deleted")
 

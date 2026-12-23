@@ -30,7 +30,7 @@ local FONT   = LuckyUI.BODY_FONT
 local db
 local panel, overflowText, deleteButton, openButton
 local rows = {}
-local queue = {} -- array of { bag, slot, link, icon, count }
+local queue = {} -- array of { bag, slot, guid, link, icon, count }
 local active, deleting, anchored = false, false, false
 local bottomPinned = false
 local deletedCount = 0
@@ -53,11 +53,16 @@ local function IndexOf(bag, slot)
     end
 end
 
+-- Tells one stack from another of the same item, and follows it through a bag sort.
+local function ItemGUID(bag, slot)
+    return C_Item.GetItemGUID(ItemLocation:CreateFromBagAndSlot(bag, slot))
+end
+
 local function FindSlot(matches)
     for _, bag in ipairs(LuckyGrabbag.GetPlayerBagIDs()) do
         for slot = 1, C_Container.GetContainerNumSlots(bag) or 0 do
             local info = C_Container.GetContainerItemInfo(bag, slot)
-            if info and matches(info) then
+            if info and matches(info, bag, slot) then
                 return bag, slot
             end
         end
@@ -70,6 +75,7 @@ local function Add(bag, slot)
     table.insert(queue, {
         bag   = bag,
         slot  = slot,
+        guid  = ItemGUID(bag, slot),
         link  = info.hyperlink,
         icon  = info.iconFileID,
         count = info.stackCount or 1,
@@ -325,13 +331,14 @@ function LuckyGrabbag.MassDelete:DeleteNext()
     end
 
     -- A bag sort can move a queued item between clicks, so chase it before
-    -- trusting the remembered slot. The count has to match too: every stack of
-    -- an item shares its link, and only the picked one may go.
-    local function IsQueuedItem(info)
+    -- trusting the remembered slot. Only the picked stack may go, and only if
+    -- nothing has been added to it since.
+    local function IsQueuedItem(info, bag, slot)
         return info.hyperlink == entry.link and (info.stackCount or 1) == entry.count
+            and ItemGUID(bag, slot) == entry.guid
     end
     local inSlot = C_Container.GetContainerItemInfo(entry.bag, entry.slot)
-    if not (inSlot and IsQueuedItem(inSlot)) then
+    if not (inSlot and IsQueuedItem(inSlot, entry.bag, entry.slot)) then
         local bag, slot = FindSlot(IsQueuedItem)
         if not bag then
             table.remove(queue, 1)

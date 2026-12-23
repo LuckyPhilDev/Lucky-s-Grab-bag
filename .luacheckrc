@@ -141,10 +141,10 @@ read_globals = {
         "GetAllVariantInfosForEntry", "GetCatalogEntryInfoByItem", "GetCatalogEntryInfoByRecordID",
     } },
     C_Item = { fields = {
-        "DoesItemExist", "GetItemCooldown", "GetItemCount", "GetItemFamily", "GetItemIconByID",
-        "GetItemInfo", "GetItemInfoInstant", "GetItemLinkByGUID", "GetItemMaxStackSize",
-        "GetItemNameByID", "GetItemNumSockets", "GetItemQualityByID", "IsBoundToAccountUntilEquip",
-        "IsCurioItem",
+        "DoesItemExist", "GetItemCooldown", "GetItemCount", "GetItemFamily", "GetItemGUID",
+        "GetItemIconByID", "GetItemInfo", "GetItemInfoInstant", "GetItemLinkByGUID",
+        "GetItemMaxStackSize", "GetItemNameByID", "GetItemNumSockets", "GetItemQualityByID",
+        "IsBoundToAccountUntilEquip", "IsCurioItem",
     } },
     C_MajorFactions = { fields = {
         "GetCurrentRenownLevel",

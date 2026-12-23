@@ -10,6 +10,10 @@
 NUM_BAG_SLOTS = 0
 Enum = { BankType = { Account = 2 }, BagIndex = { ReagentBag = 5 } }
 C_Timer = { After = function() end }
+local bankEvent
+function CreateFrame()
+    return { RegisterEvent = function() end, SetScript = function(_, _, fn) bankEvent = fn end }
+end
 
 -- Bag 0 slot contents; bound stacks are the ones the bank refuses.
 local slots = {
@@ -62,7 +66,7 @@ C_Bank.CanViewBank = function() return true end
 C_Bank.FetchPurchasedBankTabIDs = function() return {} end
 C_Container.PickupContainerItem = function(_, slot) table.insert(pickedUp, slots[slot].itemID) end
 function ClearCursor() end
-function GetCursorInfo() return "item" end
+function GetCursorInfo() return "item", pickedUp[#pickedUp] end
 local function Deposit(change)
     slots = { { itemID = 3, stackCount = 4 }, { itemID = 3, stackCount = 6 } }
     pickedUp = {}
@@ -86,7 +90,7 @@ C_Bank.FetchPurchasedBankTabIDs = function() return { TAB } end
 C_Container.GetContainerNumSlots = function(bag) return bag == 0 and #slots or bag == TAB and 2 or 0 end
 C_Container.GetContainerItemInfo = function(bag, slot) return (bag == TAB and bank or bag == 0 and slots or {})[slot] end
 C_Container.GetContainerFreeSlots = function() return not bank[1] and { 1 } or not bank[2] and { 2 } or {} end
-function GetCursorInfo() if cursor then return "item" end end
+function GetCursorInfo() if cursor then return "item", cursor.itemID end end
 function ClearCursor() cursor = nil end
 C_Container.PickupContainerItem = function(bag, slot)
     local held = bag == TAB and bank or slots
@@ -111,5 +115,13 @@ Bank(10, { { itemID = 3, stackCount = 15 }, { itemID = 8, stackCount = 1 } })
 check(cursor == nil, "with no empty slot the rest goes back to the bags")
 Bank(10, { { itemID = 3, stackCount = 15 } }, function() cursor = nil end)
 check(cursor == nil and bank[1].stackCount == 15, "an item lost from the cursor does not pick up the bank's own stack")
+
+-- The player takes something else in hand before the held stack is placed.
+Bank(10, {}, function() cursor = { itemID = 8, stackCount = 1 } end)
+check(cursor and cursor.itemID == 8 and not bank[1], "an item the player picked up is not put in the bank")
+
+-- The bank closes and opens again between two steps, so it looks open throughout.
+Bank(10, {}, function() bankEvent(nil, "BANKFRAME_CLOSED") end)
+check(not bank[1] and cursor == nil, "a run from before the bank closed does not carry on")
 
 print(string.format("%d AutoDepositUtils tests passed", passed))

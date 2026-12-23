@@ -57,8 +57,8 @@ local function BundlesFor(units, bundle)
 end
 
 -- BuyMerchantItem counts items, not bundles.
-local function Buy(index, units, bundle)
-    LuckyGrabbag.QueueMerchantPurchase(index, BundlesFor(units, bundle) * bundle)
+local function Buy(row, units)
+    LuckyGrabbag.QueueMerchantPurchase(row.index, BundlesFor(units, row.bundle) * row.bundle, row.itemLink)
 end
 
 local function HideTooltip()
@@ -74,7 +74,7 @@ local function CreateBuyButton(row, icon, units, tooltip)
             tip:AddLine(GetMoneyString(BundlesFor(units(), row.bundle) * row.price), 1, 1, 1)
         end,
     })
-    button:SetScript("OnClick", function() Buy(row.index, units(), row.bundle) end)
+    button:SetScript("OnClick", function() Buy(row, units()) end)
     return button
 end
 
@@ -146,6 +146,7 @@ local function Refresh()
             rows[shown] = rows[shown] or CreateRow(shown)
             local row = rows[shown]
             row.index = index
+            row.itemLink = link
             row.bundle = bundle or 1
             row.price = price or 0
             row.needed = wanted[name:lower()]
