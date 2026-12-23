@@ -8,6 +8,7 @@
 - **Auto Repair** Uses your own gold when the guild bank or your withdrawal limit can't cover the bill, and no longer says it repaired when nobody could pay.
 - **Profession quest shopping** If the Auction House price moves after it was shown, the next click asks for the new price instead of buying.
 - **Combat logging** Logging started for you in a raid or key now stops when you leave even if you reloaded the interface inside.
+- **Other game languages** Enchant, gem and missive badges, the Use Items bar and the lumber deposit now recognise their items in every game language, not only English.
 - **Kick macro** Works in every game language, not only English, and creating it in combat now tells you why it can't instead of raising a blocked action error.
 - **Use Items bar** No longer causes a blocked action error after reloading the interface in combat.
 - **Mass Delete** An item you were already holding, such as one picked up from your character window, can no longer be destroyed in place of the one on the list.

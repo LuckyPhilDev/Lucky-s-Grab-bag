@@ -31,7 +31,7 @@ end
 local function MaybeLogUnmapped(itemID, name)
     if not (db and db.devMode) then return end
     if not itemID or logged[itemID] then return end
-    name = name or C_Item.GetItemNameByID(itemID)
+    name = LuckyGrabbag.EnglishItemName(itemID, name) or C_Item.GetItemNameByID(itemID)
     if not IsEnchantName(name) then return end
     local key = Data:KeyFor(name)
     if Data.byName[key] or Data.ignoreNames[key] then return end

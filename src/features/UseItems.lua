@@ -70,6 +70,7 @@ local function DecorSlot(decorByID)
 end
 
 local function IsMatchingItem(itemName, itemID)
+    itemName = LuckyGrabbag.EnglishItemName(itemID, itemName)
     if itemID and (ITEM_ID_SET[itemID] or db.useItemsCustom[itemID]) then return true end
     if itemID and GARRISON_ITEM_SET[itemID] then
         -- ponytail: one hard-coded zone; make it a per-item zone table when a second zone-locked item appears
@@ -120,10 +121,11 @@ local function ScanBags()
                         decorByID[info.itemID] = { itemID = info.itemID, itemName = itemName, icon = info.iconFileID, count = info.stackCount or 1 }
                     end
                 elseif itemName and IsMatchingItem(itemName, info.itemID) then
+                    local isTreatise = string.find(LuckyGrabbag.EnglishItemName(info.itemID, itemName), TREATISE_PATTERN, 1, true)
                     -- Skip treatises the character can't use (wrong profession) or already used this week
-                    if string.find(itemName, TREATISE_PATTERN, 1, true) and not LuckyGrabbag.Treatise:CanCharacterUse(info.itemID) then
+                    if isTreatise and not LuckyGrabbag.Treatise:CanCharacterUse(info.itemID) then
                         DevLog("  SKIP (no matching profession): %s (itemID=%d)", itemName, info.itemID)
-                    elseif string.find(itemName, TREATISE_PATTERN, 1, true) and LuckyGrabbag.Treatise:IsUsedThisWeek(info.itemID) then
+                    elseif isTreatise and LuckyGrabbag.Treatise:IsUsedThisWeek(info.itemID) then
                         DevLog("  SKIP (used this week): %s (itemID=%d)", itemName, info.itemID)
                     elseif not found[info.itemID] then
                         found[info.itemID] = {

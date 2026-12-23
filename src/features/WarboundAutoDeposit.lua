@@ -98,6 +98,7 @@ local function PlanDeposits()
                     -- require the instance to be explicitly warbound.
                     local isWarbound = IsInstanceWarbound(bag, slot, info)
                     local name, _, quality, _, _, _, _, _, _, _, _, classID, subclassID = C_Item.GetItemInfo(itemID)
+                    name = LuckyGrabbag.EnglishItemName(itemID, name)
                     if quality and quality > Enum.ItemQuality.Poor
                         and C_Bank.IsItemAllowedInBankType(Enum.BankType.Account, loc) then
                         if anyTypeEnabled and isWarbound and db.warboundDepositArmor and classID == 4 then

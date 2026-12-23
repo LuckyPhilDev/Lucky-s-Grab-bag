@@ -2,6 +2,9 @@ package-as: Luckys_Grab_Bag
 
 ignore:
   - tests
+  - tools
+  - src/images/README.md
+  - src/images/inventory/mass-delete.png
 
 move-folders:
   Luckys_Grab_Bag/src: Luckys_Grab_Bag

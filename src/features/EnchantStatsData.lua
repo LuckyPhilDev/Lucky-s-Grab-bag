@@ -12,7 +12,8 @@
 -- a larger major stat and a smaller minor stat, shown major-first with the minor
 -- in lower case ("H&c").
 --
--- Note: name keys are English; on a non-English client the codes won't resolve.
+-- Note: name keys are English. EnglishItemName turns an item ID into its key on
+-- clients in other languages; run tools/generate_item_names.py after adding entries.
 --
 -- Codes cover secondary stats (H/C/M/V), tertiaries (Sp/Le/Av), primary stats
 -- (Str/Agi/Int; A/S for armor kits' Agi-or-Str; Pri for any-primary) and a few
@@ -214,7 +215,7 @@ local SLOTS_WITH_ICON = {
 }
 
 function D:SlotIcon(itemID, name)
-    name = name or (itemID and C_Item.GetItemNameByID(itemID))
+    name = LuckyGrabbag.EnglishItemName(itemID, name) or (itemID and C_Item.GetItemNameByID(itemID))
     if not name then return nil end
     name = CleanName(name)
     local slot = name:match("^Enchant (.-) %- ")
@@ -246,7 +247,7 @@ end
 function D:Resolve(itemID, name)
     local byID = itemID and self.byItemID[itemID]
     if byID then return byID.short, byID.long, byID.color end
-    name = name or (itemID and C_Item.GetItemNameByID(itemID))
+    name = LuckyGrabbag.EnglishItemName(itemID, name) or (itemID and C_Item.GetItemNameByID(itemID))
     local entry = self.byName[self:KeyFor(name)]
     if not entry then return nil end
 

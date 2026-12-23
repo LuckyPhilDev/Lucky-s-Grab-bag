@@ -6,6 +6,7 @@
 -- Run from the addon root: lua tests/EnchantStatsTest.lua
 
 LuckyGrabbag = { EnchantStatsData = {}, Logger = function() return function() end end }
+dofile("src/EnglishItemNames.lua")
 dofile("src/features/EnchantStats.lua")
 
 local Without = LuckyGrabbag.EnchantStats.WithoutQualityIcon
@@ -42,6 +43,31 @@ assert(Data:SlotIcon(nil, "Sunfire Silk Spellthread") == SLOT .. "legs")
 assert(Data:SlotIcon(nil, "Forest Hunter's Armor Kit") == SLOT .. "legs")
 assert(Data:SlotIcon(nil, "Enchant Cloak - Anything") == nil)
 assert(Data:SlotIcon(nil, "Quick Peridot") == nil)
+
+-- In other languages the item ID gives the name to look up.
+assert(Data:Resolve(240855, "Schneller Peridot") == "H", "a gem is recognised by its ID")
+assert(Data:SlotIcon(240094, "Sonnenfeuerseidenzauberfaden") == SLOT .. "legs")
+assert(Data:Resolve(1, "Quick Peridot") == "H", "an item not listed still goes by its name")
+assert(LuckyGrabbag.EnglishItemName(1, "Wolle") == "Wolle" and LuckyGrabbag.EnglishItemName(nil, "Wolle") == "Wolle")
+
+-- Every name a feature matches on has at least one listed item.
+local listed = {}
+for line in io.lines("src/EnglishItemNames.lua") do
+    local name = line:match('^    %[%d+%] = "(.+)",$')
+    if name then listed[#listed + 1] = name end
+end
+local function Listed(matches)
+    for _, name in ipairs(listed) do if matches(name) then return true end end
+end
+for key in pairs(Data.byName) do
+    assert(Listed(function(name) return Data:KeyFor(name) == key end), key .. " needs tools/generate_item_names.py run")
+end
+dofile("src/features/UseItemsData.lua")
+for _, pattern in ipairs(LuckyGrabbag.UseItemsData.itemNamePatterns) do
+    assert(Listed(function(name) return name:find(pattern, 1, true) end), pattern .. " needs tools/generate_item_names.py run")
+end
+assert(LuckyGrabbag.EnglishItemName(245755, "Abhandlung"):find(LuckyGrabbag.UseItemsData.treatisePattern, 1, true))
+assert(LuckyGrabbag.EnglishItemName(256963, "Holz"):find("Lumber", 1, true))
 
 Enum = { ItemClass = { Projectile = 6 } }
 AMMO_DAMAGE_TEMPLATE = "Adds %s damage per second"
