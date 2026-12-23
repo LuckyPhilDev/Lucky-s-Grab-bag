@@ -134,7 +134,7 @@ local function Purchase(amount)
     if IsCurrency(order.itemLink) then
         BuyMerchantItem(order.itemIndex, amount)
     else
-        LuckyGrabbag.QueueMerchantPurchase(order.itemIndex, amount, order.stack)
+        LuckyGrabbag.QueueMerchantPurchase(order.itemIndex, amount)
     end
 end
 

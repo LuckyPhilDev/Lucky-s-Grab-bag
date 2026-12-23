@@ -534,7 +534,7 @@ local function TryAutoBuy(button)
         -- handler and keep the confirmations that buying by hand would raise.
         button.SplitStack(button, quantity)
     else
-        LuckyGrabbag.QueueMerchantPurchase(index, quantity, perCall)
+        LuckyGrabbag.QueueMerchantPurchase(index, quantity)
     end
 end
 
@@ -556,7 +556,6 @@ local function NeededPurchases()
                 purchases[#purchases + 1] = {
                     index = index,
                     quantity = quantity,
-                    perCall = StackSizeAt(index),
                 }
                 -- Price is per stack, and quantity is always whole stacks.
                 goldCost = goldCost + (info.price or 0) * math.floor(quantity / (info.stackCount or 1))
@@ -570,7 +569,7 @@ end
 
 local function RunPurchases(purchases)
     for _, purchase in ipairs(purchases) do
-        LuckyGrabbag.QueueMerchantPurchase(purchase.index, purchase.quantity, purchase.perCall)
+        LuckyGrabbag.QueueMerchantPurchase(purchase.index, purchase.quantity)
     end
 end
 

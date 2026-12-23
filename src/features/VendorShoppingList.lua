@@ -58,8 +58,7 @@ end
 
 -- BuyMerchantItem counts items, not bundles.
 local function Buy(index, units, bundle)
-    LuckyGrabbag.QueueMerchantPurchase(index, BundlesFor(units, bundle) * bundle,
-        math.max(GetMerchantItemMaxStack(index) or 1, 1)) ---@diagnostic disable-line: undefined-global
+    LuckyGrabbag.QueueMerchantPurchase(index, BundlesFor(units, bundle) * bundle)
 end
 
 local function HideTooltip()

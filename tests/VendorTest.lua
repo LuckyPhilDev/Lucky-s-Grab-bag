@@ -72,7 +72,11 @@ end
 
 -- What is bought only shows up as owned once the server says so.
 local bought, owned, vendor = {}, {}, {}
-function BuyMerchantItem(index, amount) bought[index] = (bought[index] or 0) + (amount or 1) end
+local mostAtOnce, vendorLimit = 0, 20
+function BuyMerchantItem(index, amount)
+    mostAtOnce = math.max(mostAtOnce, amount or 1)
+    bought[index] = (bought[index] or 0) + (amount or 1)
+end
 local function Deliver()
     for index, amount in pairs(bought) do owned[vendor[index].id] = amount end
 end
@@ -81,7 +85,7 @@ function GetMoney() return money end
 function GetMoneyString(copper) return tostring(copper) end
 function GetMerchantNumItems() return #vendor end
 function GetMerchantItemLink(index) return vendor[index] and "item:" .. vendor[index].id end
-function GetMerchantItemMaxStack() return 20 end
+function GetMerchantItemMaxStack() return vendorLimit end
 C_MerchantFrame = { GetItemInfo = function(index)
     local v = vendor[index]
     return v and { name = v.name, stackCount = v.bundle or 1, price = v.price, numAvailable = -1 }
@@ -183,7 +187,7 @@ check(not next(bought), "leaving the vendor takes the decor question with it")
 -- Queue: walking to another vendor between two purchases.
 Leave()
 Visit({ { id = 1, name = "Chair", price = 1 } })
-LuckyGrabbag.QueueMerchantPurchase(1, 60, 20)
+LuckyGrabbag.QueueMerchantPurchase(1, 60)
 Leave()
 Visit({ { id = 9, name = "Mammoth", price = 1 } })
 for _ = 1, 5 do Tick() end
@@ -202,6 +206,20 @@ MerchantItemButton_OnModifiedClick(MerchantItem2ItemButton, "LeftButton")
 Accept("LUCKYGB_BULK_BUY_CONFIRM")
 for _ = 1, 10 do Tick() end
 check(not bought[2], "picking another item drops the question about the first")
+
+-- The vendor refuses a call for more than it sells at once, which can be less than a full stack.
+vendorLimit, mostAtOnce = 5, 0
+Leave()
+Visit({ { id = 5, name = "Flour", price = 1 } })
+MerchantItemButton_OnModifiedClick(MerchantItem1ItemButton, "LeftButton")
+LGB_BulkBuyFrame.scripts.OnChar(LGB_BulkBuyFrame, "1")
+LGB_BulkBuyFrame.scripts.OnChar(LGB_BulkBuyFrame, "2")
+LGB_BulkBuyFrame.scripts.OnKeyDown(LGB_BulkBuyFrame, "ENTER")
+for _ = 1, 10 do Tick() end
+check(bought[1] == 12, "a bulk order buys the amount typed")
+check(mostAtOnce == 5, "in purchases no larger than the vendor allows")
+vendorLimit = 20
+MerchantItemButton_OnModifiedClick(MerchantItem1ItemButton, "LeftButton")
 
 local realLink = GetMerchantItemLink
 GetMerchantItemLink = function() end

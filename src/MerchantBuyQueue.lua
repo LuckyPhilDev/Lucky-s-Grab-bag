@@ -48,8 +48,9 @@ end
 
 ---@param index number merchant item index
 ---@param quantity number total items to buy
----@param perCall number most items one BuyMerchantItem call may buy
-function LuckyGrabbag.QueueMerchantPurchase(index, quantity, perCall)
+function LuckyGrabbag.QueueMerchantPurchase(index, quantity)
+    -- The vendor refuses a call for more than this, which can be less than a full stack.
+    local perCall = math.max(GetMerchantItemMaxStack(index) or 1, 1)
     buyQueue[#buyQueue + 1] = { index = index, remaining = quantity, perCall = perCall }
     if buyTicker then return end
 

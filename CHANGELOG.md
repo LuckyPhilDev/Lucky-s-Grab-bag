@@ -3,7 +3,7 @@
 ### Fixed
 - **Buying at vendors** Closing the vendor window now cancels anything still being bought and any open "buy all" question. Before, they could carry on at the next vendor you opened and buy whatever sat in the same place there.
 - **Decor Buy All** Clicking again while an order is still going out no longer buys the same pieces twice.
-- **Bulk Buy** Picking another item while a purchase question is open now drops the question, instead of buying that amount of the new item.
+- **Bulk Buy** Picking another item while a purchase question is open now drops the question, instead of buying that amount of the new item. Large orders are split to what the vendor sells at once, so the vendor does not refuse them.
 - **Vendor shopping list** Items sold in bundles are now bought in the full amount, where a list asking for 12 of something sold in fives used to buy 3. Large orders go out one at a time so the vendor doesn't refuse them as busy.
 - **Auto Repair** Uses your own gold when the guild bank or your withdrawal limit can't cover the bill, and no longer says it repaired when nobody could pay.
 - **Profession quest shopping** If the Auction House price moves after it was shown, the next click asks for the new price instead of buying.
