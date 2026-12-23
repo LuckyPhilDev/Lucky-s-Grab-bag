@@ -88,6 +88,29 @@ local function IsDepositable(bag, slot, info, slotFilter)
         and (not slotFilter or slotFilter(bag, slot, info))
 end
 
+-- Puts the held item in the bank: onto a part-filled stack first, and whatever
+-- does not fit there into an empty slot. onDone(placed) follows, with nothing of
+-- ours left on the cursor.
+local function PlaceCursorInBank(itemID, onDone)
+    -- With an empty cursor, the click below would pick up the bank's own item.
+    if GetCursorInfo() ~= "item" then onDone(false) return end
+    local bag, slot = Utils.FindStackableBankSlot(itemID)
+    if not bag then bag, slot = Utils.FindEmptyBankSlot() end
+    if not BankIsOpen() or not bag then
+        ClearCursor()
+        onDone(false)
+        return
+    end
+    C_Container.PickupContainerItem(bag, slot)
+    C_Timer.After(Utils.placeDelay, function()
+        if GetCursorInfo() == "item" then
+            bag, slot = Utils.FindEmptyBankSlot()
+            if bag then C_Container.PickupContainerItem(bag, slot) else ClearCursor() end
+        end
+        onDone(true)
+    end)
+end
+
 function Utils.TryDepositItem(itemID, amountToDeposit, callback, slotFilter)
     local bagSlots = {}
 
@@ -121,36 +144,19 @@ function Utils.TryDepositItem(itemID, amountToDeposit, callback, slotFilter)
                 return
             end
 
-            if toMove < stackCount then
+            local split = toMove < stackCount
+            if split then
                 C_Container.SplitContainerItem(bag, slot, toMove)
-                C_Timer.After(Utils.placeDelay, function()
-                    if GetCursorInfo() ~= "item" then
-                        C_Timer.After(Utils.perItemDelay, function() depositNext(index + 1, remaining) end)
-                        return
-                    end
-                    local destBag, destSlot = Utils.FindStackableBankSlot(itemID)
-                    if not destBag then destBag, destSlot = Utils.FindEmptyBankSlot() end
-                    if destBag and destSlot then
-                        C_Container.PickupContainerItem(destBag, destSlot)
-                        C_Timer.After(Utils.perItemDelay, function() depositNext(index + 1, remaining - toMove) end)
-                    else
-                        C_Container.PickupContainerItem(bag, slot)
-                        C_Timer.After(Utils.perItemDelay, function() depositNext(index + 1, remaining) end)
-                    end
-                end)
             else
                 C_Container.PickupContainerItem(bag, slot)
-                C_Timer.After(Utils.depositDelay, function()
-                    local destBag, destSlot = Utils.FindStackableBankSlot(itemID)
-                    if not destBag then destBag, destSlot = Utils.FindEmptyBankSlot() end
-                    if destBag and destSlot then
-                        C_Container.PickupContainerItem(destBag, destSlot)
-                    else
-                        ClearCursor()
-                    end
-                    C_Timer.After(Utils.perItemDelay, function() depositNext(index + 1, remaining - toMove) end)
-                end)
             end
+            C_Timer.After(split and Utils.placeDelay or Utils.depositDelay, function()
+                PlaceCursorInBank(itemID, function(placed)
+                    C_Timer.After(Utils.perItemDelay, function()
+                        depositNext(index + 1, placed and remaining - toMove or remaining)
+                    end)
+                end)
+            end)
         end)
     end
 

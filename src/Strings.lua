@@ -158,6 +158,7 @@ LuckyGrabbag.Strings = LuckyStrings.New("LuckyGrabbag.Strings", {
         alreadyExists = "A macro named 'Kick' already exists.",
         slotsFull    = "Your character macro slots are full.",
         noInterrupt  = "No interrupt available for your current spec.",
+        inCombat     = "Cannot create macros during combat.",
     },
 
     powerInfusion = {

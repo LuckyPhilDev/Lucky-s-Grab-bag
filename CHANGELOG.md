@@ -8,10 +8,11 @@
 - **Auto Repair** Uses your own gold when the guild bank or your withdrawal limit can't cover the bill, and no longer says it repaired when nobody could pay.
 - **Profession quest shopping** If the Auction House price moves after it was shown, the next click asks for the new price instead of buying.
 - **Combat logging** Logging started for you in a raid or key now stops when you leave even if you reloaded the interface inside.
-- **Kick macro** Works in every game language, not only English.
+- **Kick macro** Works in every game language, not only English, and creating it in combat now tells you why it can't instead of raising a blocked action error.
 - **Use Items bar** No longer causes a blocked action error after reloading the interface in combat.
+- **Mass Delete** An item you were already holding, such as one picked up from your character window, can no longer be destroyed in place of the one on the list.
 - **Mass Delete** After a bag sort, only the stack you picked is deleted. Before, a full stack of the same item could go in its place.
-- **Warband Bank deposits** Moving or sorting items while a deposit is running no longer risks depositing whatever landed in the same bag slot.
+- **Warband Bank deposits** Moving or sorting items while a deposit is running no longer risks depositing whatever landed in the same bag slot. When a stack only partly fits, the rest goes in an empty slot instead of staying on your cursor.
 - **Mail Send All** Cancelling and starting again no longer stops the new run early or sends twice, and nothing is attached after the mailbox closes.
 - **Cooking buttons and Mass Disenchant** Both now step aside when a fight starts and come back after it, so closing the window in combat no longer causes a blocked action error.
 - **Omnium Folio runes** Switching specialization no longer risks saving the old specialization's runes over the new one's.

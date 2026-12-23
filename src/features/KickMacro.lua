@@ -68,6 +68,11 @@ function LuckyGrabbag.KickMacro:Create()
     local S = LuckyGrabbag.Strings
     local prefix = S.addon.prefix
 
+    if InCombatLockdown() then
+        print(prefix .. " " .. S.kickMacro.inCombat)
+        return
+    end
+
     local spellID = GetInterruptSpellID()
     local spell = spellID and C_Spell.GetSpellName(spellID)
     if not spell then

@@ -176,11 +176,14 @@ C_Container = {
 
 function GetCursorInfo()
     if not cursor then return end
+    if cursor.worn then return "item", 1234, cursor.worn end
     return "item", 1234, bags[cursor.bag][cursor.slot].link
 end
 
 function ClearCursor()
-    if cursor then
+    if cursor and cursor.worn then
+        cursor = nil
+    elseif cursor then
         bags[cursor.bag][cursor.slot].locked = false
         cursor = nil
     end
@@ -192,6 +195,8 @@ function DeleteCursorItem()
     -- stays on the cursor.
     if deleteBudget <= 0 then return end
     deleteBudget = deleteBudget - 1
+    if cursor.worn then world.wornDeleted = true end
+    if cursor.worn then cursor = nil return end
     bags[cursor.bag][cursor.slot] = nil
     cursor = nil
     world.deleted = world.deleted + 1
@@ -432,6 +437,16 @@ ClickButton(OpenBtn())
 bags[0][1], bags[0][2] = Item("[Ore]", 103), nil
 ClickButton(DeleteBtn())
 assert(world.deleted == 0, "a merged stack should not be deleted")
+
+-- Something already held, such as a worn item picked up from the character
+-- window, stops the queued item being picked up and must not be deleted for it.
+Reset({ [0] = { Item("[Junk A]") } })
+StartNativeDelete(0, 1)
+ClickButton(OpenBtn())
+cursor = { worn = "[Heirloom Sword]" }
+ClickButton(DeleteBtn())
+assert(not world.wornDeleted, "an item held from elsewhere should never be deleted")
+assert(world.deleted == 1 and not bags[0][1], "the queued item should be deleted instead")
 
 -- Switched off, the button leaves the delete popup alone.
 Reset({ [0] = { Item("[Junk A]") } })

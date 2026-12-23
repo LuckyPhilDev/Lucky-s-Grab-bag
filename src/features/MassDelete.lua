@@ -343,9 +343,13 @@ function LuckyGrabbag.MassDelete:DeleteNext()
     end
 
     deleting = true
+    -- Something already held can stop the pickup, and DeleteCursorItem would then
+    -- destroy that instead. Only the picked item may be on the cursor.
+    ClearCursor()
     C_Container.PickupContainerItem(entry.bag, entry.slot)
     local deleted = false
-    if GetCursorInfo() == "item" then
+    local kind, _, heldLink = GetCursorInfo()
+    if kind == "item" and heldLink == entry.link then
         DeleteCursorItem()
         -- A call the client refuses (no hardware budget left) is blocked
         -- silently and leaves the item on the cursor; keep it queued and put

@@ -62,6 +62,7 @@ C_Bank.CanViewBank = function() return true end
 C_Bank.FetchPurchasedBankTabIDs = function() return {} end
 C_Container.PickupContainerItem = function(_, slot) table.insert(pickedUp, slots[slot].itemID) end
 function ClearCursor() end
+function GetCursorInfo() return "item" end
 local function Deposit(change)
     slots = { { itemID = 3, stackCount = 4 }, { itemID = 3, stackCount = 6 } }
     pickedUp = {}
@@ -77,5 +78,38 @@ local moved = Deposit(function() slots[1] = { itemID = 9, stackCount = 1 } end)
 check(#moved == 1 and moved[1] == 3, "another item in the slot is left in the bags")
 check(#Deposit(function() slots[1].isLocked = true end) == 1, "a locked stack is skipped")
 check(#Deposit(function() slots[1] = nil end) == 1, "an emptied slot is skipped")
+
+-- A cursor and a bank tab with real stacks, for what happens to a remainder.
+local TAB, bank, cursor = 13, nil, nil
+C_Item = { DoesItemExist = function() return true end, GetItemMaxStackSize = function() return 20 end }
+C_Bank.FetchPurchasedBankTabIDs = function() return { TAB } end
+C_Container.GetContainerNumSlots = function(bag) return bag == 0 and #slots or bag == TAB and 2 or 0 end
+C_Container.GetContainerItemInfo = function(bag, slot) return (bag == TAB and bank or bag == 0 and slots or {})[slot] end
+C_Container.GetContainerFreeSlots = function() return not bank[1] and { 1 } or not bank[2] and { 2 } or {} end
+function GetCursorInfo() if cursor then return "item" end end
+function ClearCursor() cursor = nil end
+C_Container.PickupContainerItem = function(bag, slot)
+    local held = bag == TAB and bank or slots
+    if not cursor then cursor = held[slot] return end
+    held[slot] = held[slot] or { itemID = cursor.itemID, stackCount = 0 }
+    local moved = math.min(cursor.stackCount, 20 - held[slot].stackCount)
+    held[slot].stackCount, cursor.stackCount = held[slot].stackCount + moved, cursor.stackCount - moved
+    if cursor.stackCount == 0 then cursor = nil end
+end
+local function Bank(stack, contents, beforePlace)
+    slots, bank, cursor = { { itemID = 3, stackCount = stack } }, contents, nil
+    Utils.TryDepositItem(3, stack)
+    while #pending > 0 do
+        if cursor and beforePlace then beforePlace() end
+        table.remove(pending, 1)()
+    end
+end
+Bank(10, { { itemID = 3, stackCount = 15 } })
+check(bank[1].stackCount == 20 and bank[2] and bank[2].stackCount == 5, "what does not fit a stack goes in an empty slot")
+check(cursor == nil, "and nothing is left on the cursor")
+Bank(10, { { itemID = 3, stackCount = 15 }, { itemID = 8, stackCount = 1 } })
+check(cursor == nil, "with no empty slot the rest goes back to the bags")
+Bank(10, { { itemID = 3, stackCount = 15 } }, function() cursor = nil end)
+check(cursor == nil and bank[1].stackCount == 15, "an item lost from the cursor does not pick up the bank's own stack")
 
 print(string.format("%d AutoDepositUtils tests passed", passed))
